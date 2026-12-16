@@ -1,0 +1,933 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Пульт документов</title>
+<meta name="claude:search" content="Браузерное приложение для юридического документооборота предприятия: почта с автоматическим разбором писем, реестр документов, маршруты согласования и подписи, контроль сроков, конструктор типовых документов и ИИ-помощник. Светлый интерфейс в духе Google Workspace с боковым меню и переключаемым фирменным цветом. Похоже на СЭД, мини-ERP или Directum для небольшого предприятия.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..24,400,0..1,0&display=block" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--accent:#166534;--on-acc:#fff;
+--bg:light-dark(#efefec,#131313);--surf:light-dark(#ffffff,#1d1d1d);--surf2:light-dark(#f6f6f3,#252525);
+--ink:light-dark(#111111,#ececea);--mut:light-dark(#5d5f63,#a3a3a0);--line:light-dark(#e2e2dd,#333331);
+--soft:color-mix(in srgb,var(--accent) 12%,var(--surf));--soft2:color-mix(in srgb,var(--accent) 6%,var(--surf));
+--acc-ink:light-dark(color-mix(in srgb,var(--accent) 78%,#000),color-mix(in srgb,var(--accent) 55%,#fff));
+--red:light-dark(#c5221f,#f28b82);--amber:light-dark(#b06000,#fdd663);--green:light-dark(#137333,#81c995);
+--r:14px;--sh:0 1px 2px rgba(0,0,0,.06),0 2px 8px rgba(0,0,0,.04)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden}
+button,input,select,textarea{font:inherit;color:inherit}
+h1,h2,h3{margin:0;line-height:1.15;font-weight:600}
+h1{font-size:clamp(24px,3vw,32px);letter-spacing:-.01em}
+h2{font-size:17px}h3{font-size:15px}
+p{margin:0}
+a{color:var(--acc-ink)}
+.ms{font-family:"Material Symbols Outlined";font-weight:normal;font-style:normal;font-size:20px;line-height:1;display:inline-block;white-space:nowrap;direction:ltr;-webkit-font-smoothing:antialiased;font-variation-settings:"FILL" 0,"wght" 400,"opsz" 20;flex:none;width:1em;overflow:hidden}
+.fill{font-variation-settings:"FILL" 1,"wght" 400,"opsz" 20}
+.mut{color:var(--mut)}.sm{font-size:13px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:0 18px;border-radius:999px;border:1px solid var(--line);background:var(--surf);cursor:pointer;font-weight:500;font-size:14px;white-space:nowrap;text-decoration:none;color:var(--ink)}
+.btn:hover{background:var(--surf2)}
+.btn.pri{background:var(--accent);color:var(--on-acc);border-color:transparent}
+.btn.pri:hover{filter:brightness(1.07)}
+.btn.ton{background:var(--soft);color:var(--acc-ink);border-color:transparent}
+.btn.ghost{border-color:transparent;background:transparent}
+.btn.ghost:hover{background:var(--surf2)}
+.btn.bad{color:var(--red)}
+.btn.sm{min-height:34px;padding:0 14px;font-size:13px}
+.ibtn{width:40px;height:40px;border-radius:50%;border:0;background:transparent;display:grid;place-items:center;cursor:pointer;color:var(--mut);position:relative;flex:none}
+.ibtn:hover{background:var(--surf2);color:var(--ink)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+input[type=text],input[type=search],input[type=email],input:not([type]),select,textarea{width:100%;min-height:42px;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surf);font-size:16px}
+textarea{min-height:120px;resize:vertical;line-height:1.5}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);outline-offset:-1px;border-color:transparent}
+label.f{display:grid;gap:5px;font-size:13px;color:var(--mut);font-weight:500}
+.chip{display:inline-flex;align-items:center;gap:5px;padding:2px 10px;border-radius:999px;font-size:12.5px;font-weight:500;background:var(--surf2);color:var(--mut);white-space:nowrap;line-height:1.6}
+.chip .ms{font-size:16px}
+.chip.proc{background:var(--soft);color:var(--acc-ink)}
+.chip.ok{background:color-mix(in srgb,var(--green) 14%,var(--surf));color:var(--green)}
+.chip.bad{background:color-mix(in srgb,var(--red) 13%,var(--surf));color:var(--red)}
+.chip.warn{background:color-mix(in srgb,var(--amber) 16%,var(--surf));color:var(--amber)}
+.hi{color:var(--red);font-weight:600}
+.card{background:var(--surf);border-radius:var(--r);box-shadow:var(--sh);padding:20px}
+.card>h2{margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.card>h2 .btn{margin-left:auto}
+.row{display:flex;align-items:center;gap:12px}
+.wrap{flex-wrap:wrap}
+.sp{flex:1}
+.list>*{border-top:1px solid var(--line)}
+.list>*:first-child{border-top:0}
+.li{display:flex;gap:12px;align-items:flex-start;padding:12px 4px;cursor:pointer;border-radius:8px}
+.li:hover{background:var(--surf2)}
+.li .ico{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--soft);color:var(--acc-ink);flex:none}
+.li .ico.r{background:color-mix(in srgb,var(--red) 12%,var(--surf));color:var(--red)}
+.li .t{font-weight:500}
+.li .m{font-size:13px;color:var(--mut)}
+.empty{padding:28px 8px;text-align:center;color:var(--mut)}
+
+/* login */
+#login{height:100%;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);background:var(--surf);overflow:auto}
+#login .art{background:var(--accent);color:var(--on-acc);padding:clamp(24px,5vw,64px);display:flex;flex-direction:column;justify-content:space-between;gap:24px;overflow:hidden}
+#login .art h1{font-size:clamp(30px,4vw,48px);line-height:1.05;max-width:12em;color:inherit}
+#login .art p{max-width:30em;opacity:.88;font-size:16px;margin-top:14px}
+#login .art svg.ill{width:100%;max-width:520px;height:auto;align-self:center}
+#login .form{padding:clamp(24px,5vw,64px);display:flex;flex-direction:column;justify-content:center;gap:16px;max-width:520px;width:100%;margin:auto}
+.sso{display:grid;gap:10px}
+.sso .btn{min-height:48px;justify-content:flex-start;padding:0 18px;border-radius:12px}
+.or{display:flex;align-items:center;gap:12px;color:var(--mut);font-size:13px}.or:before,.or:after{content:"";flex:1;height:1px;background:var(--line)}
+.who{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.who button{display:flex;gap:10px;align-items:center;text-align:left;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surf);cursor:pointer}
+.who button:hover{border-color:var(--accent);background:var(--soft2)}
+.av{width:34px;height:34px;border-radius:50%;background:var(--accent);color:var(--on-acc);display:grid;place-items:center;font-size:12.5px;font-weight:600;flex:none}
+.av.g{background:var(--surf2);color:var(--ink)}
+.brandsw{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--mut);flex-wrap:wrap}
+.sw{width:28px;height:28px;border-radius:50%;border:2px solid var(--surf);box-shadow:0 0 0 1px var(--line);cursor:pointer;padding:0}
+.sw.on{box-shadow:0 0 0 2px var(--ink)}
+.lmark{display:flex;align-items:center;gap:12px;font-weight:600;font-size:16px}
+.lmark svg{width:40px;height:40px;flex:none}
+
+/* app */
+#app{height:100%;display:grid;grid-template-columns:256px minmax(0,1fr);grid-template-rows:64px minmax(0,1fr)}
+.top{grid-column:1/-1;display:flex;align-items:center;gap:8px;padding:0 12px 0 8px;background:var(--bg)}
+.brand{display:flex;align-items:center;gap:10px;width:240px;padding-left:8px;font-size:17px;flex:none}
+.brand svg{width:34px;height:34px;flex:none}
+.brand small{display:block;font-size:12px;color:var(--mut);font-weight:400;line-height:1.2}
+.brand b{display:block;line-height:1.2;font-weight:600}
+.search{flex:1;max-width:720px;display:flex;align-items:center;gap:8px;background:var(--surf);border-radius:999px;padding:0 6px 0 14px;height:46px;box-shadow:var(--sh)}
+.search input{border:0;background:transparent;min-height:0;padding:0}
+.search input:focus{outline:0}
+.demo{font-size:12px;color:var(--mut);border:1px dashed var(--line);border-radius:999px;padding:3px 10px;white-space:nowrap}
+.badge{position:absolute;top:4px;right:4px;min-width:16px;height:16px;border-radius:8px;background:var(--red);color:#fff;font-size:10.5px;font-weight:600;display:grid;place-items:center;padding:0 4px}
+.side{padding:8px 12px 16px 8px;overflow:auto;display:flex;flex-direction:column;gap:2px}
+.create{display:inline-flex;align-items:center;gap:12px;height:56px;padding:0 24px 0 18px;border-radius:16px;border:0;background:var(--surf);box-shadow:var(--sh);font-weight:600;cursor:pointer;margin:4px 0 14px;align-self:flex-start}
+.create:hover{background:var(--soft)}
+.create .ms{color:var(--accent);font-size:24px}
+.nav{display:flex;align-items:center;gap:14px;height:40px;border-radius:0 999px 999px 0;margin-left:-8px;padding:0 14px 0 22px;color:var(--ink);text-decoration:none;font-size:14px;font-weight:500}
+.nav:hover{background:var(--surf2)}
+.nav.on{background:var(--soft);color:var(--acc-ink);font-weight:600}
+.nav.on .ms{font-variation-settings:"FILL" 1,"wght" 400,"opsz" 20}
+.nav .n{margin-left:auto;font-size:12.5px;font-weight:600}
+.sideh{font-size:12px;color:var(--mut);padding:16px 14px 6px;font-weight:500}
+.sidefoot{margin-top:auto;padding:16px 10px 0;font-size:12px;color:var(--mut);display:flex;align-items:center;gap:8px}
+.sidefoot svg{width:18px;height:18px;fill:var(--ink)}
+main{overflow:auto;padding:8px 20px 40px 4px}
+.view{max-width:1240px;display:grid;gap:16px}
+.vhead{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:8px 0 4px}
+.vhead h1{font-size:26px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.hero{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px;align-items:stretch}
+.hero .card:first-child{background:var(--accent);color:var(--on-acc);display:flex;flex-direction:column;justify-content:space-between;gap:18px;padding:26px}
+.hero .card:first-child .mut{color:inherit;opacity:.85}
+.digest{display:flex;gap:10px;flex-wrap:wrap}
+.digest span{background:color-mix(in srgb,var(--on-acc) 16%,transparent);border-radius:999px;padding:5px 12px;font-size:13px}
+.kpis{display:grid;grid-template-rows:repeat(3,1fr);gap:10px}
+.kpi{display:flex;align-items:center;gap:16px;background:var(--surf);border-radius:var(--r);box-shadow:var(--sh);padding:12px 18px;cursor:pointer;border:0;text-align:left}
+.kpi:hover{background:var(--soft2)}
+.kpi b{font-size:34px;font-weight:600;line-height:1;min-width:1.6em;color:var(--acc-ink)}
+.kpi b.r{color:var(--red)}
+.kpi span{font-size:14px}
+
+/* mail */
+.mailw{display:grid;grid-template-columns:minmax(300px,400px) minmax(0,1fr);gap:16px;align-items:start}
+.mlist .tb{display:flex;gap:6px;padding:4px 12px 10px;flex-wrap:wrap}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden}
+.seg button{border:0;background:transparent;padding:6px 12px;font-size:13px;cursor:pointer;color:var(--mut);font-weight:500}
+.seg button.on{background:var(--soft);color:var(--acc-ink)}
+.mi{display:grid;grid-template-columns:10px minmax(0,1fr) auto;gap:4px 10px;padding:12px 16px;cursor:pointer;border-top:1px solid var(--line)}
+.mi:hover{background:var(--surf2)}
+.mi.on{background:var(--soft2);box-shadow:inset 3px 0 0 var(--accent)}
+.mi .dot{width:8px;height:8px;border-radius:50%;background:var(--accent);margin-top:7px}
+.mi .dot.r{background:transparent}
+.mi .fr{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mi.rd .fr{font-weight:500}
+.mi .tm{font-size:12.5px;color:var(--mut)}
+.mi .sb{grid-column:2/4;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mi .tg{grid-column:2/4;display:flex;gap:6px;flex-wrap:wrap;margin-top:2px}
+.mread{display:grid;gap:16px}
+.aicard{background:var(--soft2);border:1px solid color-mix(in srgb,var(--accent) 22%,var(--line));border-radius:var(--r);padding:16px 18px;display:grid;gap:12px}
+.aicard .hd{display:flex;align-items:center;gap:8px;font-weight:600;color:var(--acc-ink)}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.facts div{background:var(--surf);border-radius:10px;padding:8px 12px}
+.facts small{display:block;font-size:12px;color:var(--mut)}
+.facts b{font-weight:600;font-size:14px}
+.risks{margin:0;padding-left:20px;display:grid;gap:4px}
+.mbody{white-space:pre-wrap;line-height:1.6}
+.att{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:13px;background:var(--surf)}
+
+/* table */
+.tbl{width:100%;border-collapse:collapse;font-size:14px}
+.tbl th{text-align:left;font-weight:500;color:var(--mut);font-size:12.5px;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+.tbl td{padding:12px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+.tbl tr.c{cursor:pointer}.tbl tr.c:hover td{background:var(--surf2)}
+.tbl td.num{white-space:nowrap;text-align:right}
+.tabs{display:flex;gap:4px;flex-wrap:wrap;border-bottom:1px solid var(--line);margin-bottom:4px}
+.tabs button{border:0;background:transparent;padding:10px 14px;cursor:pointer;font-weight:500;color:var(--mut);border-bottom:3px solid transparent;margin-bottom:-1px;font-size:14px}
+.tabs button.on{color:var(--acc-ink);border-bottom-color:var(--accent)}
+
+/* route */
+.st{display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;position:relative;padding-bottom:16px}
+.st:before{content:"";position:absolute;left:13px;top:28px;bottom:0;width:2px;background:var(--line)}
+.st:last-child:before{display:none}
+.st .c{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--surf2);color:var(--mut);border:2px solid var(--line)}
+.st.done .c{background:var(--green);border-color:var(--green);color:#fff}
+.st.cur .c{background:var(--accent);border-color:var(--accent);color:var(--on-acc)}
+.st.rej .c{background:var(--red);border-color:var(--red);color:#fff}
+.st .c .ms{font-size:16px}
+.st b{font-weight:600;font-size:14px;display:block}
+.st small{font-size:12.5px;color:var(--mut);display:block}
+.st q{display:block;font-size:13px;margin-top:4px;background:var(--surf2);border-radius:8px;padding:6px 10px;quotes:none}
+.mini{display:flex;gap:4px;align-items:center}
+.mini i{width:22px;height:6px;border-radius:3px;background:var(--line)}
+.mini i.d{background:var(--green)}.mini i.c{background:var(--accent)}.mini i.r{background:var(--red)}
+.appr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 16px;padding:14px 4px;align-items:center}
+.appr .acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;align-items:center}
+
+/* modal / doc */
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.32);display:flex;justify-content:flex-end;z-index:50}
+.sheet{background:var(--bg);width:min(1040px,100%);height:100%;overflow:auto;padding:20px clamp(16px,3vw,32px) 40px;box-shadow:-8px 0 32px rgba(0,0,0,.18);animation:slin .22s cubic-bezier(.22,1,.36,1)}
+@keyframes slin{from{transform:translateX(40px);opacity:.5}}
+.dgrid{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:16px;align-items:start}
+.props{display:grid;grid-template-columns:150px minmax(0,1fr);gap:8px 14px;font-size:14px}
+.props dt{color:var(--mut)}.props dd{margin:0}
+.paper{background:#fff;color:#111;border-radius:6px;box-shadow:0 1px 3px rgba(0,0,0,.12),0 8px 24px rgba(0,0,0,.06);padding:clamp(20px,4vw,48px) clamp(18px,4vw,52px);font:14px/1.6 "Times New Roman",Georgia,serif;max-width:720px}
+.paper h4{text-align:center;font-size:15px;margin:0 0 4px;font-weight:700}
+.paper .c{text-align:center;margin-bottom:14px}
+.paper p{margin:0 0 8px;text-align:justify}
+.paper .rr{display:flex;justify-content:space-between;gap:12px;margin-bottom:14px}
+.paper mark{background:color-mix(in srgb,var(--accent) 16%,#fff);color:inherit;border-radius:3px;padding:0 2px}
+.file{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surf);font-size:14px}
+.file .ms{color:var(--acc-ink)}
+.cm{display:grid;grid-template-columns:34px minmax(0,1fr);gap:10px;padding:8px 0}
+
+/* templates */
+.tplw{display:grid;grid-template-columns:270px minmax(0,1fr);gap:16px;align-items:start}
+.tpls{display:grid;gap:6px}
+.tp{display:flex;gap:12px;align-items:center;padding:12px;border-radius:12px;border:1px solid transparent;background:var(--surf);cursor:pointer;text-align:left;box-shadow:var(--sh)}
+.tp:hover{background:var(--soft2)}
+.tp.on{border-color:var(--accent);background:var(--soft2)}
+.tp .ms{color:var(--acc-ink)}
+.tp small{display:block;color:var(--mut);font-size:12.5px}
+.gen{display:grid;grid-template-columns:minmax(260px,340px) minmax(0,1fr);gap:16px;align-items:start}
+.gen form{display:grid;gap:12px}
+
+/* deadlines */
+.strip{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:6px;align-items:end;height:150px;padding-top:8px}
+.strip div{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px;height:100%;font-size:12px;color:var(--mut)}
+.strip i{width:100%;max-width:38px;border-radius:6px 6px 2px 2px;background:var(--soft);display:grid;place-items:start center;color:var(--acc-ink);font-style:normal;font-weight:600;font-size:12px;padding-top:2px;min-height:4px}
+.strip .td i{background:var(--accent);color:var(--on-acc)}
+.strip .we{opacity:.55}
+.dl{display:grid;grid-template-columns:86px minmax(0,1fr) auto;gap:12px;padding:12px 4px;align-items:center;cursor:pointer;border-radius:8px}
+.dl:hover{background:var(--surf2)}
+.dl .d{font-weight:600;font-size:14px}
+.dl .d small{display:block;font-weight:400;font-size:12px;color:var(--mut)}
+.grp{font-size:13px;font-weight:600;color:var(--mut);padding:14px 4px 4px}
+.grp.r{color:var(--red)}
+
+/* settings */
+.presets{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
+.pre{display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--surf);cursor:pointer;text-align:left}
+.pre.on{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
+.pre i{width:30px;height:30px;border-radius:50%;flex:none}
+.pre small{display:block;color:var(--mut);font-size:12px}
+.opt{display:flex;gap:14px;align-items:flex-start;padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--surf);cursor:pointer}
+.opt.on{border-color:var(--accent);background:var(--soft2)}
+.opt>.ms{font-size:28px;width:28px;color:var(--acc-ink)}
+.tog{display:flex;align-items:center;gap:14px;padding:12px 0;border-top:1px solid var(--line);cursor:pointer}
+.tog input{appearance:none;width:40px;height:24px;border-radius:12px;background:var(--line);position:relative;cursor:pointer;flex:none;margin:0;transition:background .15s}
+.tog input:after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:left .15s;box-shadow:0 1px 2px rgba(0,0,0,.2)}
+.tog input:checked{background:var(--accent)}.tog input:checked:after{left:19px}
+.tog input:disabled{opacity:.6}
+.tree{font-size:14px;line-height:1.9;background:var(--surf2);border-radius:10px;padding:12px 16px}
+.tree div{display:flex;align-items:center;gap:8px}
+.tree .ms{color:var(--acc-ink)}
+.stepsrow{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.stepsrow .chip{background:var(--surf2);color:var(--ink)}
+.plans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.plan{border:1px solid var(--line);border-radius:var(--r);padding:20px;display:grid;gap:10px;align-content:start;background:var(--surf)}
+.plan.on{border:2px solid var(--accent)}
+.plan .pr{font-size:28px;font-weight:600}
+.plan ul{margin:0;padding-left:18px;display:grid;gap:4px;font-size:14px}
+
+/* about */
+.flow{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+.flow div{background:var(--surf2);border-radius:12px;padding:14px;display:grid;gap:6px;align-content:start}
+.flow .ms{color:var(--acc-ink);font-size:26px;width:26px}
+.flow b{font-size:14px}
+.flow small{font-size:12.5px;color:var(--mut)}
+.stage{display:grid;grid-template-columns:120px minmax(0,1fr);gap:16px;padding:14px 0;border-top:1px solid var(--line)}
+.stage:first-of-type{border-top:0}
+.stage .w{font-weight:600;color:var(--acc-ink)}
+.stage ul{margin:6px 0 0;padding-left:18px;font-size:14px}
+
+/* ai drawer */
+.ai{position:fixed;top:0;right:0;bottom:0;width:min(400px,100%);background:var(--surf);box-shadow:-8px 0 32px rgba(0,0,0,.16);z-index:40;display:flex;flex-direction:column;transform:translateX(105%);transition:transform .25s cubic-bezier(.22,1,.36,1)}
+.ai.open{transform:none}
+.ai header{display:flex;align-items:center;gap:10px;padding:14px 12px 14px 18px;border-bottom:1px solid var(--line);font-weight:600}
+.ai header .ms{color:var(--acc-ink)}
+.msgs{flex:1;overflow:auto;padding:16px;display:flex;flex-direction:column;gap:10px}
+.msg{max-width:92%;padding:10px 14px;border-radius:16px;font-size:14px;line-height:1.5;white-space:pre-wrap}
+.msg.u{align-self:flex-end;background:var(--accent);color:var(--on-acc);border-bottom-right-radius:4px}
+.msg.b{align-self:flex-start;background:var(--surf2);border-bottom-left-radius:4px}
+.sugg{display:flex;flex-wrap:wrap;gap:6px;padding:0 16px 10px}
+.sugg button{border:1px solid var(--line);background:var(--surf);border-radius:999px;padding:6px 12px;font-size:13px;cursor:pointer}
+.sugg button:hover{background:var(--soft)}
+.ai form{display:flex;gap:8px;padding:12px;border-top:1px solid var(--line)}
+.ai form input{border-radius:999px;padding-left:16px}
+.ai .note{font-size:12px;color:var(--mut);padding:0 16px 10px}
+
+.pop{position:fixed;top:58px;right:12px;background:var(--surf);border-radius:16px;box-shadow:0 8px 32px rgba(0,0,0,.18);padding:12px;z-index:45;width:300px;display:grid;gap:4px;max-height:calc(100% - 70px);overflow:auto}
+.pop button{display:flex;gap:10px;align-items:center;padding:8px;border:0;background:transparent;border-radius:10px;cursor:pointer;text-align:left}
+.pop button:hover{background:var(--surf2)}
+.pop button.on{background:var(--soft)}
+#toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,140px);background:#202124;color:#fff;padding:12px 20px;border-radius:10px;font-size:14px;z-index:60;transition:transform .25s cubic-bezier(.22,1,.36,1);max-width:calc(100% - 32px);box-shadow:0 4px 16px rgba(0,0,0,.25)}
+#toast.on{transform:translate(-50%,0)}
+.menu-btn{display:none}
+.noico .ms{display:none}
+.tour{border:1px solid color-mix(in srgb,var(--accent) 30%,var(--line))}
+.tour ol{margin:0;padding-left:22px;display:grid;gap:10px}
+.tour li{padding-left:4px}
+.tour a{font-weight:600;cursor:pointer}
+.scrim{display:none}
+
+@media(max-width:1100px){.dgrid{grid-template-columns:minmax(0,1fr)}.flow{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:900px){
+ #app{grid-template-columns:minmax(0,1fr)}
+ .side{position:fixed;left:0;top:0;bottom:0;width:272px;background:var(--bg);z-index:42;transform:translateX(-105%);transition:transform .22s;padding-top:16px;box-shadow:8px 0 32px rgba(0,0,0,.15)}
+ body.nav-open .side{transform:none}
+ body.nav-open .scrim{display:block;position:fixed;inset:0;background:rgba(0,0,0,.3);z-index:41}
+ .menu-btn{display:grid}
+ .brand{width:auto}
+ .brand .tx{display:none}
+ main{padding:8px 16px 40px}
+ .mailw,.tplw,.gen,.hero,.grid2{grid-template-columns:minmax(0,1fr)}
+ .mailw.sel .mlist{display:none}
+ .mailw:not(.sel) .mread{display:none}
+ #login{grid-template-columns:minmax(0,1fr)}
+ #login .art svg.ill{max-width:340px}
+ .plans{grid-template-columns:minmax(0,1fr)}
+}
+@media(min-width:901px){.mread .back{display:none}}
+@media(max-width:600px){
+ .demo,.top [data-v=setup],.brand,.top>.sp{display:none}
+ .top{gap:4px;padding:0 8px 0 4px}
+ .search{height:42px;padding-left:10px}
+ .props{grid-template-columns:minmax(0,1fr)}.props dt{margin-top:6px}
+ .who{grid-template-columns:minmax(0,1fr)}
+ .flow{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .strip{grid-template-columns:repeat(7,minmax(0,1fr))}.strip .x2{display:none}
+ .stage{grid-template-columns:minmax(0,1fr);gap:4px}
+ .appr{grid-template-columns:minmax(0,1fr)}.appr .acts{justify-content:flex-start}
+ .dl{grid-template-columns:72px minmax(0,1fr)}.dl>.chip{display:none}
+ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}.stack td.num{text-align:start}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <symbol id="km" viewBox="0 0 54 54"><rect width="54" height="54" rx="12" fill="var(--accent)"/><circle cx="27" cy="27" r="20.5" fill="none" stroke="var(--on-acc)" stroke-width="1.6" opacity=".25" stroke-dasharray="4.2 3.8"/><path d="M16 15H23.5V17.2H21.5V25.5L30.5 17.2H29V15H37V17.2H34.2L26.2 24.8L35.2 36.8H37.5V39H29.5V36.8H31.2L23.5 26.8V36.8H25V39H16V36.8H18V17.2H16Z" fill="var(--on-acc)"/><path d="M19.8 37C19.5 29 18.8 22 16.5 14" fill="none" stroke="var(--on-acc)" stroke-width="1.4" stroke-linecap="round" opacity=".75"/><path d="M17.2 19.5C13.8 18.5 12.2 16.2 12.8 14.8C15.2 15.2 17 17.2 17.2 19.5ZM18.2 25.5C14.5 24.5 12.5 22.2 13 20.8C15.5 21.2 17.5 23.2 18.2 25.5ZM19 31.2C15.2 30.2 13.2 28.2 13.6 26.8C16 27.2 18 29 19 31.2Z" fill="var(--on-acc)" opacity=".7"/></symbol>
+ <symbol id="ns" viewBox="0 0 99 104"><path fill-rule="evenodd" d="M37.100 99.915C36.280 99.874 35.271 99.736 34.123 99.507C33.437 99.370 32.465 99.177 31.964 99.078C30.651 98.819 28.193 98.035 26.900 97.463C26.584 97.323 26.137 97.137 25.907 97.049C25.426 96.864 23.109 95.704 22.700 95.442C22.549 95.345 22.223 95.157 21.975 95.025C19.894 93.909 16.324 91.102 14.169 88.887C12.730 87.407 11.380 85.730 9.952 83.649C9.716 83.304 9.463 82.944 9.391 82.849C9.106 82.471 8.235 80.969 8.021 80.486C7.897 80.205 7.664 79.739 7.504 79.450C7.344 79.161 7.095 78.613 6.951 78.231C6.807 77.849 6.578 77.278 6.443 76.963C6.307 76.648 6.109 76.098 6.001 75.741C5.893 75.384 5.690 74.774 5.549 74.387C5.408 74.000 5.227 73.400 5.147 73.054C4.077 68.414 4.075 68.399 4.075 62.875C4.075 57.798 4.039 58.173 4.616 57.206C5.119 56.361 5.753 55.766 6.595 55.348C7.549 54.875 9.205 54.914 10.146 55.431C11.179 55.998 11.785 56.684 12.178 57.729C12.589 58.820 12.565 58.567 12.603 62.225C12.635 65.258 12.700 66.842 12.828 67.725C13.074 69.427 13.268 70.308 13.579 71.150C13.700 71.478 13.891 72.102 14.003 72.536C14.114 72.970 14.293 73.539 14.399 73.800C14.506 74.061 14.730 74.612 14.898 75.025C15.065 75.438 15.346 76.034 15.521 76.350C15.696 76.666 15.934 77.116 16.050 77.350C16.814 78.892 18.776 81.597 20.200 83.069C21.898 84.824 24.808 87.048 26.565 87.933C26.763 88.032 27.161 88.248 27.450 88.412C27.739 88.576 28.166 88.789 28.400 88.885C28.634 88.981 29.174 89.214 29.600 89.402C30.026 89.591 30.656 89.826 31.000 89.926C31.344 90.025 31.962 90.210 32.375 90.335C33.869 90.789 34.544 90.924 36.346 91.128C39.961 91.536 44.227 91.242 46.800 90.407C47.144 90.296 47.727 90.123 48.095 90.024C48.822 89.828 49.308 89.648 49.849 89.376C50.040 89.280 50.427 89.109 50.710 88.997C51.276 88.772 52.611 88.078 53.291 87.654C53.530 87.505 54.040 87.200 54.425 86.975C55.155 86.549 55.829 86.148 56.675 85.635C56.950 85.468 57.434 85.187 57.750 85.009C58.066 84.831 58.449 84.602 58.600 84.500C58.751 84.398 59.145 84.162 59.475 83.976C59.805 83.789 60.199 83.552 60.350 83.450C60.501 83.347 60.861 83.133 61.150 82.973C61.439 82.814 61.846 82.577 62.055 82.446C62.263 82.316 62.590 82.131 62.780 82.035C62.970 81.939 63.333 81.724 63.587 81.557C63.841 81.389 64.235 81.148 64.462 81.020C64.689 80.893 65.123 80.631 65.425 80.439C66.511 79.750 67.036 79.427 67.725 79.026C68.110 78.802 68.549 78.539 68.700 78.442C68.851 78.345 69.200 78.145 69.475 77.998C69.750 77.852 70.177 77.605 70.425 77.449C70.672 77.294 71.032 77.080 71.225 76.975C71.417 76.870 71.811 76.645 72.100 76.475C72.389 76.305 72.760 76.090 72.925 75.998C73.285 75.798 74.710 74.839 75.475 74.283C79.168 71.598 82.121 67.917 84.024 63.625C84.171 63.295 84.406 62.771 84.547 62.461C84.724 62.072 84.859 61.667 84.980 61.161C85.076 60.756 85.277 60.020 85.426 59.525C85.747 58.461 85.815 58.153 85.977 57.025C86.045 56.558 86.157 55.894 86.227 55.550C86.445 54.479 86.502 51.635 86.346 49.650C86.200 47.793 85.876 45.933 85.457 44.550C85.319 44.096 85.138 43.451 85.053 43.116C84.867 42.375 84.699 41.897 84.447 41.395C84.342 41.186 84.155 40.762 84.030 40.452C83.906 40.142 83.646 39.604 83.454 39.257C83.262 38.909 83.055 38.513 82.995 38.375C82.877 38.107 82.745 37.885 82.107 36.882C80.059 33.663 77.276 30.858 74.250 28.965C73.989 28.801 73.617 28.567 73.425 28.444C73.233 28.320 72.917 28.133 72.725 28.027C72.532 27.921 72.139 27.683 71.850 27.499C71.561 27.314 71.114 27.057 70.857 26.928C69.238 26.116 68.400 25.452 67.607 24.349C66.662 23.037 66.586 21.290 67.418 20.006C68.484 18.362 69.926 17.666 71.789 17.895C72.685 18.006 73.205 18.250 75.150 19.476C75.466 19.676 75.845 19.899 75.991 19.972C77.722 20.839 80.892 23.086 82.875 24.852C84.842 26.605 87.623 29.873 89.016 32.069C89.210 32.375 89.441 32.726 89.529 32.850C89.616 32.974 89.846 33.356 90.040 33.700C90.233 34.044 90.491 34.498 90.613 34.710C90.735 34.922 90.943 35.361 91.076 35.685C91.208 36.010 91.435 36.500 91.580 36.775C91.725 37.050 91.944 37.568 92.066 37.925C92.189 38.282 92.378 38.777 92.487 39.025C92.727 39.571 92.893 40.074 93.104 40.898C93.192 41.241 93.350 41.763 93.455 42.058C93.703 42.752 93.809 43.180 94.000 44.250C94.085 44.731 94.266 45.564 94.402 46.100C94.841 47.842 94.893 48.329 94.932 51.100C94.980 54.473 94.815 56.476 94.332 58.358C94.210 58.835 94.050 59.574 93.977 60.000C93.812 60.962 93.756 61.187 93.452 62.125C93.318 62.538 93.117 63.204 93.007 63.606C92.896 64.008 92.667 64.656 92.499 65.047C92.332 65.438 92.083 66.052 91.947 66.412C91.812 66.771 91.603 67.248 91.483 67.470C91.363 67.693 91.156 68.120 91.023 68.420C90.889 68.720 90.627 69.222 90.440 69.535C90.253 69.848 90.042 70.217 89.973 70.354C89.062 72.152 87.083 74.832 85.141 76.900C83.155 79.015 79.891 81.609 77.492 82.980C77.263 83.112 76.884 83.346 76.650 83.501C76.416 83.657 76.000 83.916 75.725 84.077C75.450 84.238 75.079 84.463 74.900 84.578C74.721 84.693 74.417 84.867 74.225 84.964C74.032 85.062 73.672 85.270 73.425 85.428C73.177 85.585 72.683 85.883 72.325 86.088C71.968 86.294 71.585 86.524 71.475 86.600C71.365 86.675 71.016 86.883 70.700 87.062C70.032 87.440 68.490 88.365 68.283 88.512C68.205 88.567 67.823 88.797 67.433 89.022C67.044 89.248 66.545 89.545 66.325 89.684C65.806 90.010 64.423 90.830 63.975 91.076C63.783 91.182 63.479 91.363 63.300 91.478C63.121 91.593 62.716 91.832 62.400 92.010C62.084 92.188 61.585 92.478 61.291 92.654C60.997 92.831 60.592 93.070 60.391 93.186C60.021 93.400 59.535 93.702 58.519 94.347C58.214 94.541 57.640 94.877 57.244 95.093C56.849 95.308 56.401 95.559 56.250 95.649C56.099 95.739 55.807 95.890 55.602 95.983C55.397 96.077 54.970 96.297 54.652 96.471C54.335 96.646 53.805 96.891 53.475 97.016C53.145 97.140 52.594 97.364 52.250 97.514C51.906 97.663 51.400 97.859 51.125 97.949C50.850 98.039 50.231 98.254 49.750 98.427C48.757 98.782 47.874 99.025 46.750 99.252C46.324 99.338 45.685 99.475 45.330 99.555C43.931 99.872 42.772 99.951 39.725 99.940C38.460 99.935 37.279 99.923 37.100 99.915ZM37.600 85.599C35.990 85.382 33.603 84.881 32.875 84.607C31.635 84.140 30.982 83.870 30.625 83.679C30.405 83.561 29.944 83.312 29.600 83.126C26.178 81.271 22.678 77.853 21.025 74.750C20.827 74.379 20.539 73.839 20.385 73.550C20.231 73.261 20.047 72.871 19.976 72.683C19.905 72.495 19.726 72.076 19.578 71.752C19.238 71.010 19.102 70.578 18.876 69.526C18.777 69.065 18.609 68.335 18.502 67.903C18.043 66.038 18.038 65.878 18.062 51.325C18.085 37.338 18.073 37.740 18.550 36.000C18.659 35.601 18.828 34.915 18.925 34.475C19.133 33.530 19.194 33.331 19.479 32.693C19.598 32.428 19.809 31.881 19.949 31.477C20.982 28.500 23.590 25.072 26.475 22.901C28.058 21.710 30.461 20.365 31.675 19.991C31.950 19.906 32.483 19.716 32.859 19.568C35.487 18.536 39.859 18.261 43.422 18.906C44.795 19.154 44.971 19.199 45.775 19.511C46.133 19.650 46.729 19.860 47.100 19.980C47.817 20.209 49.378 20.964 50.400 21.575C50.883 21.863 51.446 22.188 52.388 22.720C52.588 22.833 52.993 23.069 53.288 23.244C53.583 23.420 54.061 23.699 54.350 23.865C54.639 24.031 55.123 24.317 55.425 24.500C55.727 24.683 56.211 24.969 56.500 25.135C56.789 25.300 57.441 25.690 57.950 26.000C58.459 26.310 59.044 26.661 59.250 26.779C59.456 26.897 59.850 27.133 60.125 27.304C60.791 27.718 61.593 28.195 63.333 29.212C63.604 29.371 64.021 29.618 64.261 29.762C64.997 30.205 65.501 30.501 66.075 30.827C66.377 30.999 66.895 31.311 67.225 31.521C68.395 32.263 69.334 32.840 69.553 32.950C69.882 33.115 71.576 34.247 72.350 34.819C75.385 37.060 77.711 40.027 79.107 43.437C79.329 43.981 79.587 44.608 79.681 44.832C80.023 45.650 80.577 47.941 80.833 49.600C80.963 50.437 80.964 53.516 80.835 54.525C80.586 56.477 80.023 58.692 79.475 59.875C79.373 60.095 79.168 60.586 79.020 60.966C77.491 64.887 74.120 68.608 69.895 71.039C69.659 71.175 69.299 71.399 69.095 71.536C68.892 71.673 68.534 71.893 68.300 72.025C68.066 72.157 67.718 72.371 67.525 72.500C66.846 72.955 65.576 73.668 65.228 73.790C63.479 74.398 61.533 73.401 60.511 71.372C60.254 70.863 60.182 70.539 60.184 69.900C60.188 68.314 61.125 66.893 62.725 66.046C63.248 65.769 64.568 64.984 65.325 64.501C65.655 64.290 66.094 64.023 66.300 63.907C67.558 63.199 69.240 61.665 70.359 60.204C72.687 57.163 73.558 52.448 72.526 48.473C72.182 47.149 71.868 46.297 71.462 45.589C71.269 45.251 71.049 44.851 70.973 44.700C70.405 43.560 68.862 41.931 67.400 40.929C67.111 40.731 66.740 40.477 66.575 40.364C66.089 40.032 64.689 39.171 64.370 39.008C64.208 38.925 63.789 38.681 63.439 38.466C63.090 38.251 62.595 37.961 62.339 37.822C61.904 37.585 61.096 37.129 60.350 36.700C59.746 36.352 58.604 35.656 58.308 35.455C58.146 35.345 57.780 35.128 57.494 34.972C57.209 34.816 56.773 34.559 56.525 34.401C55.417 33.693 54.548 33.154 54.225 32.975C54.033 32.869 53.639 32.631 53.350 32.448C53.061 32.264 52.724 32.063 52.600 32.000C52.476 31.938 52.150 31.746 51.875 31.574C51.600 31.402 51.105 31.116 50.775 30.938C50.095 30.573 49.331 30.121 48.524 29.607C48.221 29.414 47.737 29.124 47.449 28.963C47.161 28.802 46.747 28.562 46.530 28.430C44.345 27.102 42.188 26.528 39.375 26.528C38.041 26.527 37.740 26.562 35.905 26.932C34.374 27.241 31.882 28.577 30.532 29.812C29.316 30.925 27.858 33.034 27.221 34.600C27.082 34.941 26.552 36.893 26.379 37.700C26.140 38.813 26.143 38.612 26.161 52.475C26.180 67.379 26.126 65.717 26.655 67.600C27.170 69.438 27.214 69.553 27.749 70.510C29.169 73.049 31.119 74.956 33.655 76.286C34.786 76.879 36.368 77.369 37.925 77.610C38.578 77.711 40.727 77.695 41.267 77.585C41.940 77.448 43.943 76.923 44.225 76.809C44.612 76.653 46.251 75.851 46.475 75.708C46.730 75.546 48.320 74.578 48.975 74.186C49.250 74.021 49.658 73.768 49.882 73.622C50.716 73.078 51.223 72.879 51.962 72.802C53.429 72.649 54.622 73.199 55.584 74.471C56.381 75.524 56.481 77.295 55.815 78.562C55.460 79.238 54.292 80.300 53.200 80.939C52.939 81.092 52.534 81.345 52.300 81.500C52.066 81.656 51.707 81.881 51.501 82.000C51.296 82.120 50.913 82.356 50.651 82.524C49.192 83.464 46.862 84.517 45.456 84.873C44.894 85.016 42.882 85.397 41.875 85.552C40.836 85.712 38.618 85.736 37.600 85.599ZM38.275 71.869C36.061 71.541 34.081 70.145 32.827 68.025C31.770 66.237 31.690 65.834 31.662 62.097C31.632 58.032 31.782 57.361 32.983 56.194C33.938 55.267 34.841 54.941 36.143 55.055C37.445 55.168 38.584 56.006 39.247 57.337C39.730 58.307 39.722 58.254 39.730 60.462C39.738 62.399 39.738 62.399 39.867 62.662C40.179 63.302 40.724 63.273 41.781 62.563C42.026 62.398 42.429 62.155 42.676 62.022C42.923 61.890 43.282 61.677 43.475 61.548C43.668 61.420 44.129 61.140 44.500 60.926C44.871 60.712 45.232 60.496 45.302 60.447C45.443 60.348 46.624 59.656 47.475 59.173C47.777 59.001 48.216 58.742 48.450 58.597C48.684 58.452 49.156 58.177 49.500 57.985C49.843 57.794 50.248 57.554 50.400 57.452C50.551 57.350 50.832 57.180 51.025 57.074C51.217 56.969 51.611 56.732 51.900 56.548C52.189 56.364 52.639 56.094 52.900 55.949C53.161 55.803 53.465 55.623 53.575 55.549C53.685 55.475 54.056 55.261 54.400 55.074C54.744 54.886 55.160 54.642 55.325 54.530C55.609 54.339 56.335 53.919 57.573 53.230C58.948 52.465 58.941 51.786 57.550 51.003C57.289 50.856 56.951 50.652 56.800 50.550C56.530 50.367 55.332 49.666 54.300 49.086C54.011 48.924 53.612 48.681 53.414 48.545C53.080 48.318 52.802 48.146 51.425 47.314C50.450 46.725 49.184 45.970 48.717 45.700C48.503 45.576 48.054 45.316 47.718 45.122C47.383 44.928 46.865 44.610 46.567 44.415C45.758 43.886 44.898 43.358 44.225 42.976C43.895 42.789 43.468 42.531 43.275 42.402C43.082 42.274 42.767 42.082 42.575 41.976C42.383 41.870 42.025 41.649 41.781 41.486C40.685 40.752 40.094 40.719 39.774 41.372C39.636 41.655 39.636 41.655 39.627 43.790C39.616 46.131 39.605 46.241 39.300 46.959C38.405 49.062 35.987 49.933 33.856 48.920C33.297 48.654 32.451 47.796 32.156 47.195C31.704 46.275 31.650 45.786 31.650 42.564C31.650 39.813 31.669 39.531 31.932 38.279C32.348 36.304 33.645 34.444 35.380 33.338C35.891 33.012 36.890 32.623 37.803 32.395C38.490 32.223 40.165 32.220 40.785 32.389C41.924 32.700 42.985 33.123 43.725 33.561C44.027 33.741 44.399 33.949 44.550 34.025C44.701 34.101 45.050 34.304 45.325 34.477C45.600 34.649 46.027 34.900 46.275 35.034C46.696 35.264 47.102 35.509 48.363 36.294C48.645 36.469 49.123 36.748 49.425 36.913C49.727 37.079 50.211 37.365 50.500 37.549C50.789 37.732 51.160 37.959 51.325 38.051C51.490 38.144 51.805 38.337 52.025 38.480C52.245 38.622 52.650 38.862 52.925 39.012C53.200 39.162 53.616 39.408 53.850 39.558C54.084 39.708 54.409 39.905 54.574 39.997C54.738 40.088 55.087 40.304 55.349 40.475C55.611 40.647 56.084 40.933 56.400 41.112C57.234 41.582 58.353 42.235 58.900 42.570C59.532 42.957 60.602 43.591 61.250 43.963C61.539 44.129 61.899 44.348 62.050 44.450C62.201 44.552 62.591 44.785 62.915 44.969C65.174 46.248 66.568 47.829 67.079 49.691C67.569 51.476 67.572 52.234 67.099 54.229C66.546 56.561 64.883 58.370 61.775 60.022C61.473 60.183 61.111 60.387 60.971 60.476C60.832 60.565 60.449 60.790 60.121 60.976C59.793 61.162 59.398 61.400 59.244 61.505C59.089 61.609 58.712 61.832 58.405 62.000C58.098 62.167 57.695 62.402 57.511 62.521C57.326 62.640 57.006 62.822 56.800 62.925C56.594 63.029 56.199 63.255 55.923 63.428C55.647 63.601 55.154 63.892 54.829 64.074C54.504 64.256 54.111 64.490 53.956 64.594C53.802 64.697 53.540 64.858 53.375 64.950C53.210 65.042 52.828 65.278 52.525 65.474C52.223 65.670 51.817 65.917 51.625 66.023C51.433 66.130 51.061 66.352 50.800 66.517C50.539 66.683 50.145 66.923 49.925 67.052C49.705 67.180 49.300 67.420 49.025 67.586C48.750 67.752 48.323 67.999 48.075 68.136C47.828 68.272 47.434 68.502 47.200 68.646C46.795 68.896 46.182 69.263 45.250 69.813C45.016 69.951 44.600 70.200 44.325 70.367C43.248 71.022 42.048 71.588 41.378 71.758C40.986 71.858 38.742 71.938 38.275 71.869ZM7.501 49.273C6.263 49.049 5.439 48.465 4.601 47.215C4.042 46.383 4.051 46.472 4.051 41.400C4.052 35.111 3.976 35.877 5.083 31.050C5.181 30.624 5.403 29.848 5.576 29.325C5.750 28.802 5.974 28.107 6.075 27.780C6.175 27.452 6.360 26.957 6.484 26.680C6.608 26.402 6.815 25.894 6.944 25.550C7.073 25.206 7.312 24.678 7.476 24.375C7.639 24.072 7.877 23.600 8.003 23.325C8.130 23.050 8.324 22.679 8.434 22.500C8.544 22.321 8.780 21.916 8.960 21.600C10.605 18.704 13.336 15.379 16.125 12.875C18.129 11.076 19.044 10.421 22.093 8.599C22.832 8.157 24.654 7.251 25.416 6.945C25.687 6.836 26.148 6.638 26.441 6.504C26.735 6.370 27.268 6.170 27.625 6.058C27.982 5.947 28.713 5.720 29.249 5.552C29.784 5.385 30.583 5.170 31.024 5.073C31.464 4.977 32.264 4.797 32.800 4.675C36.508 3.825 42.747 3.815 46.100 4.652C46.526 4.759 47.235 4.928 47.675 5.028C48.115 5.128 48.948 5.363 49.525 5.550C50.102 5.737 50.811 5.963 51.100 6.050C51.389 6.138 51.929 6.345 52.300 6.510C52.671 6.674 53.201 6.894 53.477 6.998C53.754 7.102 54.271 7.335 54.627 7.516C54.984 7.697 55.464 7.926 55.695 8.024C55.926 8.122 56.353 8.346 56.645 8.521C56.936 8.695 57.313 8.907 57.481 8.992C57.650 9.076 58.043 9.300 58.356 9.490C58.669 9.680 59.049 9.897 59.200 9.972C61.035 10.881 62.426 11.982 62.838 12.850C63.637 14.533 63.336 16.456 62.075 17.724C61.057 18.748 60.115 19.138 58.782 19.088C57.739 19.049 57.100 18.783 55.126 17.569C54.105 16.941 50.991 15.336 50.000 14.927C49.711 14.808 49.254 14.607 48.984 14.481C48.465 14.239 47.854 14.029 47.150 13.851C46.916 13.791 46.421 13.645 46.050 13.525C45.273 13.274 44.919 13.200 43.675 13.028C42.029 12.800 41.661 12.778 39.500 12.777C36.729 12.777 34.722 12.981 33.164 13.420C32.840 13.512 32.119 13.714 31.561 13.869C30.480 14.171 30.159 14.282 29.525 14.575C29.305 14.677 28.900 14.849 28.625 14.958C28.350 15.067 27.866 15.299 27.550 15.473C27.234 15.647 26.785 15.885 26.552 16.001C26.319 16.117 25.982 16.302 25.802 16.413C25.622 16.523 25.217 16.770 24.901 16.960C22.649 18.317 19.480 21.279 18.010 23.400C17.829 23.661 17.588 23.999 17.474 24.150C17.125 24.616 16.170 26.197 15.904 26.750C15.765 27.039 15.539 27.477 15.401 27.725C15.263 27.973 15.059 28.411 14.947 28.700C14.835 28.989 14.631 29.477 14.495 29.785C14.359 30.093 14.179 30.565 14.095 30.835C14.011 31.104 13.810 31.719 13.649 32.200C13.223 33.468 13.116 33.980 12.853 36.000C12.658 37.503 12.638 37.968 12.603 41.825C12.568 45.675 12.568 45.675 12.432 46.125C12.000 47.551 11.077 48.643 9.960 49.049C9.192 49.328 8.270 49.412 7.501 49.273Z"/><rect x="31.6" y="43" width="8.1" height="18"/></symbol>
+</svg>
+
+<div id="login">
+ <section class="art">
+  <div class="lmark"><svg><use href="#km"/></svg><span id="lgName">Кобринхимсервис</span></div>
+  <div>
+   <h1>Пульт документов предприятия</h1>
+   <p>Почта, договоры, претензии, обращения и приказы – в одном окне. ИИ разбирает письма и готовит черновики, маршрут согласования ведёт документ до подписи директора, сроки под контролем.</p>
+  </div>
+  <svg class="ill" viewBox="0 0 520 300" aria-hidden="true">
+   <rect x="40" y="36" width="190" height="236" rx="10" fill="var(--on-acc)" fill-opacity=".1" stroke="var(--on-acc)" stroke-opacity=".5"/>
+   <rect x="58" y="18" width="190" height="236" rx="10" fill="var(--on-acc)" fill-opacity=".14" stroke="var(--on-acc)" stroke-opacity=".6"/>
+   <rect x="76" y="0" width="190" height="236" rx="10" fill="var(--on-acc)" fill-opacity=".95"/>
+   <rect x="98" y="26" width="110" height="10" rx="5" fill="var(--accent)" opacity=".85"/>
+   <g fill="var(--accent)" opacity=".28"><rect x="98" y="52" width="146" height="7" rx="3.5"/><rect x="98" y="68" width="136" height="7" rx="3.5"/><rect x="98" y="84" width="146" height="7" rx="3.5"/><rect x="98" y="100" width="96" height="7" rx="3.5"/><rect x="98" y="124" width="146" height="7" rx="3.5"/><rect x="98" y="140" width="120" height="7" rx="3.5"/><rect x="98" y="156" width="140" height="7" rx="3.5"/></g>
+   <rect x="98" y="190" width="60" height="22" rx="11" fill="var(--accent)" opacity=".9"/><path d="M176 206c8-14 14 4 20-6s10 2 16-4" stroke="var(--accent)" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+   <path d="M300 56V236" stroke="var(--on-acc)" stroke-width="2.5" stroke-opacity=".55"/>
+   <g font-family="Inter,sans-serif" font-size="14" fill="var(--on-acc)">
+    <circle cx="300" cy="56" r="16" fill="var(--on-acc)"/><path d="M293 56l5 5 9-10" stroke="var(--accent)" stroke-width="3" fill="none"/>
+    <text x="330" y="52" font-weight="600">Юрисконсульт</text><text x="330" y="70" opacity=".75">проверено</text>
+    <circle cx="300" cy="116" r="16" fill="var(--on-acc)"/><path d="M293 116l5 5 9-10" stroke="var(--accent)" stroke-width="3" fill="none"/>
+    <text x="330" y="112" font-weight="600">Главный бухгалтер</text><text x="330" y="130" opacity=".75">согласовано</text>
+    <circle cx="300" cy="176" r="16" fill="var(--accent)" stroke="var(--on-acc)" stroke-width="3"/><circle cx="300" cy="176" r="5" fill="var(--on-acc)"/>
+    <text x="330" y="172" font-weight="600">Главный инженер</text><text x="330" y="190" opacity=".75">на согласовании</text>
+    <circle cx="300" cy="236" r="16" fill="none" stroke="var(--on-acc)" stroke-width="2.5" stroke-opacity=".6"/>
+    <text x="330" y="232" font-weight="600">Директор</text><text x="330" y="250" opacity=".75">подпись ЭЦП</text>
+   </g>
+  </svg>
+ </section>
+ <section class="form">
+  <div><h2 style="font-size:24px">Вход</h2><p class="mut" style="margin-top:6px">Рабочий аккаунт предприятия. Пароли приложение не хранит – вход через почтовый сервис.</p></div>
+  <div class="sso">
+   <button class="btn" data-act="sso" data-p="Google"><span class="ms">account_circle</span>Войти через Google</button>
+   <button class="btn" data-act="sso" data-p="Mail.ru"><span class="ms">alternate_email</span>Войти через Mail.ru (VK ID)</button>
+   <button class="btn" data-act="sso" data-p="код"><span class="ms">mark_email_read</span>Получить код на рабочую почту</button>
+  </div>
+  <div class="or">демо: войти как</div>
+  <div class="who" id="whoList"></div>
+  <p class="sm mut">Демо-версия: письма, документы и контрагенты условные. Разработка – nestudio.</p>
+ </section>
+</div>
+
+<div id="app" hidden>
+ <header class="top">
+  <button class="ibtn menu-btn" data-act="navt" aria-label="Меню"><span class="ms">menu</span></button>
+  <div class="brand"><svg><use href="#km"/></svg><div class="tx"><b>Пульт</b><small id="tName">Кобринхимсервис</small></div></div>
+  <form class="search" id="sForm" role="search"><span class="ms mut">search</span><input id="q" type="search" placeholder="Поиск по документам, письмам, контрагентам" autocomplete="off"><button class="ibtn" type="button" data-act="ai" aria-label="Спросить ИИ" title="Спросить ИИ"><span class="ms">auto_awesome</span></button></form>
+  <span class="sp"></span>
+  <span class="demo">Демо-данные</span>
+  <button class="ibtn" data-act="go" data-v="deadlines" aria-label="Сроки" title="Сроки"><span class="ms">notifications</span><span class="badge" id="bell"></span></button>
+  <button class="ibtn" data-act="go" data-v="setup" aria-label="Настройки" title="Настройки"><span class="ms">settings</span></button>
+  <button class="ibtn" data-act="me" aria-label="Профиль"><span class="av" id="meAv">ЕА</span></button>
+ </header>
+ <nav class="side" id="side">
+  <button class="create" data-act="go" data-v="templates"><span class="ms">add</span>Создать документ</button>
+  <div id="navList"></div>
+  <div class="sideh">Предприятие</div>
+  <div id="navList2"></div>
+  <div class="sidefoot"><svg><use href="#ns"/></svg>Разработка – nestudio</div>
+ </nav>
+ <main id="main"></main>
+</div>
+<div class="scrim" data-act="navt"></div>
+
+<div class="pop" id="pop" hidden></div>
+<div class="modal" id="modal" hidden><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
+
+<aside class="ai" id="ai" aria-label="ИИ-помощник">
+ <header><span class="ms">auto_awesome</span>Помощник<span class="sp"></span><button class="ibtn" data-act="ai" aria-label="Закрыть"><span class="ms">close</span></button></header>
+ <div class="msgs" id="msgs"></div>
+ <div class="sugg" id="sugg"></div>
+ <p class="note">ИИ готовит черновики и подсказки. Решение и подпись – за сотрудником.</p>
+ <form id="aiForm"><input id="aiQ" placeholder="Спросите о документах и сроках" autocomplete="off"><button class="ibtn" aria-label="Отправить"><span class="ms">send</span></button></form>
+</aside>
+<div id="toast" role="status"></div>
+
+<script>
+{
+const LS='pult_kh_b3';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ic=(n,c='')=>`<span class="ms ${c}" aria-hidden="true">${n}</span>`;
+const T0=new Date();T0.setHours(0,0,0,0);
+const day=o=>{const d=new Date(T0);d.setDate(d.getDate()+o);return d};
+const MN=['янв','фев','мар','апр','мая','июн','июл','авг','сен','окт','ноя','дек'];
+const MNF=['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
+const WD=['воскресенье','понедельник','вторник','среда','четверг','пятница','суббота'];
+const WS=['вс','пн','вт','ср','чт','пт','сб'];
+const fd=o=>{const d=day(o);return d.getDate()+' '+MN[d.getMonth()]};
+const fdf=o=>{const d=day(o);return String(d.getDate()).padStart(2,'0')+'.'+String(d.getMonth()+1).padStart(2,'0')+'.'+d.getFullYear()};
+const rel=o=>o<0?`просрочено на ${-o} дн.`:o===0?'сегодня':o===1?'завтра':`через ${o} дн.`;
+const money=n=>n?Number(n).toLocaleString('ru-RU')+' BYN':'–';
+
+const USERS={
+ ev:{g:'Евгений Вадимович',s:'Азаренко Е.В.',r:'Юрисконсульт',i:'ЕА',rights:'Все документы, маршруты, шаблоны'},
+ dir:{g:'Юрий Николаевич',s:'Калиновский Ю.Н.',r:'Директор',i:'ЮК',rights:'Все документы, подпись ЭЦП'},
+ buh:{g:'',s:'Селех Л.Н.',r:'Главный бухгалтер',i:'ЛС',rights:'Договоры, акты, сверки, запросы МНС'},
+ ing:{g:'',s:'Семенюк П.Г.',r:'Главный инженер',i:'ПС',rights:'Договоры работ и перевозок, техника'},
+ kan:{g:'',s:'Канцелярия',r:'Делопроизводство',i:'КЦ',rights:'Регистрация входящих и исходящих'}
+};
+const PARTNERS={
+ p1:{n:'СПК «Луговое-Агро»',t:'Сельхозорганизация',e:'office@lugovoe.example.by'},
+ p2:{n:'ОАО «Полесская нива»',t:'Сельхозорганизация',e:'niva@example.by'},
+ p3:{n:'ООО «АгроХимСнаб»',t:'Поставщик удобрений',e:'sales@agrohimsnab.example.by'},
+ p4:{n:'ЗАО «ТрансЛогистик»',t:'Перевозчик',e:'buh@translog.example.by'},
+ p5:{n:'СПК «Заречье»',t:'Сельхозорганизация',e:'zarechye@example.by',debt:12460},
+ p6:{n:'Управление сельского хозяйства и продовольствия',t:'Госорган',e:'agro@example.gov.by'},
+ p7:{n:'Экономический суд Брестской области',t:'Суд',e:'court@example.by'},
+ p8:{n:'Инспекция МНС по району',t:'Госорган',e:'imns@example.gov.by'},
+ p9:{n:'ОАО «Агроснаб-Полесье»',t:'Арендодатель',e:'office@agrosnab.example.by'}
+};
+const ROUTES={
+ dog:{n:'Договор',steps:[['ev','Проверка юристом'],['buh','Согласование'],['ing','Согласование'],['dir','Подпись']]},
+ small:{n:'Договор до 10 000 BYN, акт',steps:[['ev','Проверка юристом'],['buh','Согласование'],['dir','Подпись']]},
+ prikaz:{n:'Приказ, претензия, письмо',steps:[['ev','Проверка юристом'],['dir','Подпись']]},
+ otvet:{n:'Ответ на обращение',steps:[['kan','Регистрация'],['ev','Проверка юристом'],['dir','Подпись']]},
+ dov:{n:'Доверенность',steps:[['kan','Подготовка'],['ev','Проверка юристом'],['dir','Подпись']]}
+};
+const FOLDER={'Договор':'02_Договоры','Допсоглашение':'02_Договоры','Акт':'02_Договоры','Претензия':'03_Претензии_и_суды','Ответ на претензию':'03_Претензии_и_суды','Ответ на обращение':'04_Обращения','Приказ':'05_Приказы','Положение':'05_Приказы','Доверенность':'06_Доверенности','Исходящее письмо':'07_Исходящие'};
+const TICON={'Договор':'contract','Допсоглашение':'note_stack','Акт':'task','Претензия':'gavel','Ответ на обращение':'forum','Ответ на претензию':'gavel','Приказ':'assignment','Положение':'menu_book','Доверенность':'badge','Исходящее письмо':'outgoing_mail'};
+
+function mkRoute(key,cur,rej,note){
+ return ROUTES[key].steps.map(([u,a],i)=>{
+  let s='wait',at=null,n='';
+  if(rej!=null&&i===rej){s='rej';at=-1;n=note||''}
+  else if(rej!=null&&i<rej){s='done';at=-(rej-i)-1}
+  else if(rej==null&&i<cur){s='done';at=-(cur-i)}
+  else if(rej==null&&i===cur){s='cur';at=0}
+  return {u,a,s,at,n};
+ });
+}
+function D(id,no,type,title,p,sum,status,owner,cr,due,rk,cur,x={}){
+ const route=cur===-1?ROUTES[rk].steps.map(([u,a])=>({u,a,s:'wait',at:null,n:''})):mkRoute(rk,cur,x.rej,x.note);
+ return {id,no,type,title,p,sum,status,owner,cr,due,rk,route,files:x.files||[],cm:x.cm||[],ai:x.ai||null,hist:[]};
+}
+function seedDocs(){
+ const a=[
+ D('d2','12-П/2027','Договор','Договор перевозки грузов автомобильным транспортом','p4',64000,'На согласовании','ev',-4,380,'dog',3,{files:['Договор_перевозки_12-П_2027_v2.docx','Протокол_разногласий_v1.docx'],ai:['Ставка за тонно-километр зафиксирована на весь 2027 год – выгодно предприятию.','Ответственность перевозчика за сохранность груза – полная.','Проверьте: страхование груза не предусмотрено.'],cm:[{u:'buh',t:'Сумму сверила с планом перевозок на 2027 год, замечаний нет.',at:-2},{u:'ing',t:'График подачи машин согласован с диспетчером.',at:-1}]}),
+ D('d4','118-ОД','Приказ','О назначении ответственного за ведение книги замечаний и предложений',null,0,'На согласовании','ev',-1,5,'prikaz',1,{files:['Приказ_118-ОД_книга_замечаний_v1.docx']}),
+ D('d5','27','Доверенность','Доверенность на получение товарно-материальных ценностей – Семенюк П.Г.',null,0,'На согласовании','kan',-1,90,'dov',1,{files:['Доверенность_27_Семенюк_v1.docx']}),
+ D('d6','О-14','Ответ на обращение','Ответ на обращение о графике вывоза удобрений',null,0,'На согласовании','kan',-9,3,'otvet',1,{files:['Ответ_О-14_v1.docx','Обращение_О-14_скан.pdf']}),
+ D('d3','ДС-2','Допсоглашение','Дополнительное соглашение № 2 к договору аренды склада № 3-А','p9',9600,'На согласовании','ev',-2,30,'small',1,{files:['ДС-2_к_договору_3-А_v1.docx']}),
+ D('d13','7-Р/2027','Договор','Договор поставки минеральных удобрений (реализация)','p5',21800,'Отклонён','ev',-6,null,'dog',0,{rej:1,note:'У хозяйства задолженность 12 460 BYN. Только на условиях 100% предоплаты, добавьте график оплаты.',files:['Договор_7-Р_2027_v1.docx']}),
+ D('d11','ПЗ-2027','Положение','Положение о закупках за счёт собственных средств (редакция 2027)',null,0,'Черновик','ev',-2,20,'prikaz',-1,{files:['Положение_о_закупках_2027_v3.docx']}),
+ D('d12','И-201','Исходящее письмо','О готовности техники к весенним полевым работам','p6',0,'Черновик','ing',-1,8,'prikaz',-1,{files:['Письмо_И-201_готовность_техники_v1.docx']}),
+ D('d1','41-МР/2026','Договор','Договор на выполнение механизированных работ','p1',48600,'Подписан','ev',-95,15,'dog',4,{files:['Договор_41-МР_2026_подписан.pdf']}),
+ D('d8','38-МР/2026','Договор','Договор на выполнение механизированных работ','p2',36200,'Подписан','ev',-150,12,'dog',4,{files:['Договор_38-МР_2026_подписан.pdf']}),
+ D('d9','3-А','Договор','Договор аренды складского помещения','p9',9600,'Подписан','ev',-340,16,'small',3,{files:['Договор_аренды_3-А_подписан.pdf']}),
+ D('d10','19','Доверенность','Доверенность водителя-экспедитора на перевозку грузов',null,0,'Подписан','kan',-87,3,'dov',3,{files:['Доверенность_19_подписана.pdf']}),
+ D('d7','ПР-9','Претензия','Претензия о погашении задолженности за механизированные работы','p5',12460,'Исполнен','ev',-48,null,'prikaz',2,{files:['Претензия_ПР-9_отправлена.pdf']}),
+ D('d14','118','Акт','Акт выполненных работ № 118','p1',7340,'Подписан','ing',-10,null,'small',3,{files:['Акт_118_подписан.pdf']})
+ ];
+ a.forEach(d=>{d.hist=[{at:d.cr,t:`Создан: ${USERS[d.owner].s}`}];d.route.forEach(s=>{if(s.s==='done')d.hist.push({at:s.at,t:`${s.a}: ${USERS[s.u].s} – выполнено`});if(s.s==='rej')d.hist.push({at:s.at,t:`Отклонено: ${USERS[s.u].s}`})})});
+ return a;
+}
+function seedMails(){return [
+ {id:'m1',box:'brest',p:'p1',fn:'СПК «Луговое-Агро»',sub:'Претензия № 112 по срокам внесения удобрений (договор № 41-МР)',at:0,tm:'08:14',read:false,done:false,att:['Претензия_112.pdf'],
+  body:'Уважаемые коллеги!\n\nПо договору № 41-МР/2026 внесение минеральных удобрений на полях № 12 и № 14 выполнено с нарушением графика на 6 дней. На основании п. 6.2 договора требуем уплатить неустойку в размере 1 840 BYN в течение 10 рабочих дней.\n\nПредседатель СПК «Луговое-Агро»',
+  ai:{type:'Претензия',pr:'high',dl:13,who:'ev',sum:'Хозяйство требует неустойку 1 840 BYN за просрочку внесения удобрений на 6 дней (п. 6.2 договора). В журнале механизированных работ: 18–21 ноября дожди, работа техники в поле была невозможна. Это основание для освобождения от ответственности по п. 8.1 договора.',risks:['Срок ответа по договору – 10 рабочих дней, иначе претензия считается признанной.','Нужны подтверждения: журнал работ и сведения о погоде за 18–21 ноября.'],mk:{tpl:'prikaz',type:'Ответ на претензию',title:'Ответ на претензию № 112 СПК «Луговое-Агро»',p:'p1',sum:1840},
+  draft:'Уважаемые коллеги!\n\nНа претензию № 112 сообщаем. Работы по внесению минеральных удобрений на полях № 12 и № 14 выполнены 27.11.2026. Отступление от графика вызвано выпадением осадков 18–21 ноября, при которых работа техники в поле была невозможна (записи журнала механизированных работ прилагаются).\n\nВ соответствии с п. 8.1 договора № 41-МР/2026 такие обстоятельства освобождают исполнителя от ответственности. Просим отозвать требование об уплате неустойки в размере 1 840 BYN.\n\nГотовы согласовать график работ на весенний сезон 2027 года заранее.\n\nДиректор Ю.Н. Калиновский'}},
+ {id:'m4',box:'brest',p:'p7',fn:'Экономический суд Брестской области',sub:'Определение о назначении дела к судебному разбирательству',at:0,tm:'07:52',read:false,done:false,att:['Определение_суда.pdf'],
+  body:'По иску коммунального унитарного предприятия «Кобринхимсервис» к СПК «Заречье» о взыскании 12 460 BYN дело назначено к судебному разбирательству. Истцу представить подлинники договора, актов выполненных работ и претензии.',
+  ai:{type:'Судебное',pr:'high',dl:14,who:'ev',sum:'Наш иск к СПК «Заречье» на 12 460 BYN назначен к разбирательству. Нужно представить подлинники: договор, акты, претензию ПР-9 и доказательство её отправки. Претензия уже есть в реестре.',risks:['Документы подготовить заранее, до даты заседания.','Проверить расчёт пени на дату заседания.'],mk:{tpl:'prikaz',type:'Исходящее письмо',title:'Ходатайство о приобщении документов – дело с СПК «Заречье»',p:'p7',sum:12460}}},
+ {id:'m5',box:'brest',p:'p8',fn:'Инспекция МНС по району',sub:'Требование о представлении документов по взаимоотношениям с ЗАО «ТрансЛогистик»',at:0,tm:'09:30',read:false,done:false,att:['Требование_МНС.pdf'],
+  body:'В рамках проверки контрагента просим в течение 5 рабочих дней представить копии договоров, актов, ТТН и платёжных документов по взаимоотношениям с ЗАО «ТрансЛогистик» за 2025–2026 годы.',
+  ai:{type:'Запрос госоргана',pr:'high',dl:7,who:'buh',sum:'МНС проверяет нашего перевозчика. Нужны копии договоров, актов, ТТН и платёжек за 2025–2026 годы. Документы собирает бухгалтерия, сопроводительное письмо проверяет юрист.',risks:['Срок – 5 рабочих дней с даты получения.','Новый договор перевозки 12-П/2027 сейчас на подписи – в требование не входит.']}},
+ {id:'m3',box:'mail',p:'p3',fn:'ООО «АгроХимСнаб»',sub:'Проект договора поставки минеральных удобрений на 2027 год',at:-1,tm:'16:05',read:true,done:false,att:['Договор_поставки_2027.docx','Спецификация_2027.xlsx'],
+  body:'Добрый день!\n\nНаправляем проект договора поставки на 2027 год и спецификацию. Просим подписать до конца месяца, чтобы зафиксировать цены I квартала.\n\nМенеджер по продажам',
+  ai:{type:'Проект договора',pr:'med',dl:5,who:'ev',sum:'Поставка удобрений на 2027 год, 312 000 BYN по спецификации. Условия перекошены в пользу поставщика – рекомендую протокол разногласий.',risks:['Неустойка покупателя – 0,5% в день без ограничения, у поставщика – 0,1%.','Предоплата 100% за 5 дней до отгрузки.','Споры – в суде по месту нахождения поставщика (Минск).'],mk:{tpl:'dog',type:'Договор',title:'Договор поставки минеральных удобрений на 2027 год',p:'p3',sum:312000}}},
+ {id:'m2',box:'mail',p:null,fn:'Наталья Ковальчук',sub:'Электронное обращение: пыль при погрузке удобрений',at:-1,tm:'11:40',read:true,done:false,att:[],
+  body:'Здравствуйте. Живу рядом с погрузочной площадкой предприятия. При погрузке удобрений в ветреную погоду пыль летит во двор. Прошу принять меры.',
+  ai:{type:'Обращение гражданина',pr:'med',dl:14,who:'kan',sum:'Электронное обращение гражданина по Закону «Об обращениях граждан и юридических лиц». Срок ответа – 15 дней. Суть: пыль при погрузке удобрений в ветреную погоду.',risks:['Зарегистрировать в журнале обращений сегодня.','В ответе указать порядок обжалования.'],mk:{tpl:'otvet',type:'Ответ на обращение',title:'Ответ на обращение Н. Ковальчук о пыли при погрузке',p:null,sum:0},
+  draft:'Уважаемая Наталья Ивановна!\n\nВаше обращение рассмотрено. Сообщаем, что с 21 декабря погрузка пылящих удобрений на площадке ведётся только при скорости ветра до 5 м/с, перед работой площадка увлажняется. Контроль возложен на главного инженера.\n\nОтвет может быть обжалован в вышестоящую организацию в порядке, установленном Законом Республики Беларусь «Об обращениях граждан и юридических лиц».\n\nДиректор Ю.Н. Калиновский'}},
+ {id:'m6',box:'brest',p:'p6',fn:'Управление сельского хозяйства и продовольствия',sub:'О представлении информации о готовности техники к весенним полевым работам',at:-1,tm:'10:12',read:true,done:false,att:['Форма_готовности_техники.xlsx'],
+  body:'Просим в срок до указанной даты представить информацию о готовности техники к весенним полевым работам 2027 года по прилагаемой форме.',
+  ai:{type:'Запрос госоргана',pr:'med',dl:8,who:'ing',sum:'Нужна форма о готовности техники к весне 2027 года. Готовит главный инженер, черновик письма И-201 уже есть в реестре.',risks:[]}},
+ {id:'m7',box:'mail',p:'p4',fn:'ЗАО «ТрансЛогистик»',sub:'Акт сверки взаиморасчётов за IV квартал',at:-2,tm:'14:20',read:true,done:false,att:['Акт_сверки_IV_кв.pdf'],
+  body:'Направляем акт сверки за IV квартал 2026 года. Просим подписать и вернуть один экземпляр.',
+  ai:{type:'Акт сверки',pr:'low',dl:10,who:'buh',sum:'Акт сверки за IV квартал. Передаётся главному бухгалтеру, участие юриста не нужно.',risks:[]}},
+ {id:'m8',box:'mail',p:null,fn:'Учебный центр (рассылка)',sub:'Семинар: изменения в законодательстве о закупках в 2027 году',at:-2,tm:'09:00',read:true,done:false,att:[],
+  body:'Приглашаем на онлайн-семинар об изменениях в порядке закупок за счёт собственных средств.',
+  ai:{type:'Информация',pr:'low',dl:null,who:'ev',sum:'Рассылка, ответа не требует. Тема пригодится для Положения о закупках 2027 (черновик ПЗ-2027).',risks:[]}}
+];}
+
+const TPL=[
+ {id:'mr',n:'Договор на механизированные работы',t:'Договор',r:'dog',i:'agriculture',f:[['p','Заказчик','partner','p2'],['works','Виды работ','area','внесение минеральных удобрений; известкование почв; транспортировка грузов'],['sum','Ориентировочная сумма, BYN','num','42000'],['end','Срок действия до','text','31.12.2027'],['pay','Оплата, дней после акта','num','10']]},
+ {id:'tr',n:'Договор перевозки грузов',t:'Договор',r:'dog',i:'local_shipping',f:[['p','Заказчик','partner','p1'],['cargo','Груз','text','минеральные удобрения навалом'],['sum','Ориентировочная сумма, BYN','num','18000'],['end','Срок действия до','text','31.12.2027'],['pay','Оплата, дней после акта','num','10']]},
+ {id:'sale',n:'Договор поставки (реализации) удобрений',t:'Договор',r:'dog',i:'inventory_2',f:[['p','Покупатель','partner','p2'],['goods','Товар','text','минеральные удобрения по спецификации'],['sum','Сумма, BYN','num','25000'],['end','Срок поставки до','text','30.04.2027'],['pay','Предоплата, %','num','50']]},
+ {id:'add',n:'Дополнительное соглашение',t:'Допсоглашение',r:'small',i:'note_stack',f:[['p','Контрагент','partner','p9'],['base','К договору','text','№ 3-А аренды складского помещения'],['chg','Что меняем','area','продлить срок действия договора до 31.12.2027 на прежних условиях'],['sum','Сумма, BYN','num','9600']]},
+ {id:'claim',n:'Претензия о погашении долга',t:'Претензия',r:'prikaz',i:'gavel',f:[['p','Должник','partner','p5'],['base','Договор','text','№ 22-МР/2026'],['sum','Сумма долга, BYN','num','10000'],['days','Срок погашения, дней','num','10']]},
+ {id:'appeal',n:'Ответ на обращение гражданина',t:'Ответ на обращение',r:'otvet',i:'forum',f:[['who','Заявитель','text','Н.И. Ковальчук'],['date','Дата обращения','text',''],['what','Суть обращения','area','пыль при погрузке удобрений в ветреную погоду'],['act','Принятые меры','area','погрузка пылящих удобрений ведётся только при скорости ветра до 5 м/с, площадка увлажняется перед работой']]},
+ {id:'poa',n:'Доверенность',t:'Доверенность',r:'dov',i:'badge',f:[['who','На кого','text','Семенюк П.Г.'],['pos','Должность','text','главного инженера'],['pw','Полномочия','area','получать товарно-материальные ценности, подписывать товарно-транспортные накладные'],['end','Действует до','text','31.12.2027']]},
+ {id:'ord',n:'Приказ по основной деятельности',t:'Приказ',r:'prikaz',i:'assignment',f:[['topic','О чём','text','О назначении ответственного за ведение книги замечаний и предложений'],['text','Приказываю','area','Назначить ответственным за ведение книги замечаний и предложений юрисконсульта Азаренко Е.В.'],['ctrl','Контроль','text','оставляю за собой']]}
+];
+const DIR='Калиновского Юрия Николаевича';
+const ORG='Коммунальное унитарное предприятие «Кобринхимсервис»';
+function tplBody(t,v){
+ const m=x=>`<mark>${esc(x||'…')}</mark>`;
+ const pn=v.p?PARTNERS[v.p].n:'';
+ const head=title=>`<h4>${title}</h4><div class="rr"><span>г. Кобрин</span><span>${fdf(0)}</span></div>`;
+ const parties=(r1,r2)=>`<p>${ORG}, именуемое в дальнейшем «${r1}», в лице директора ${DIR}, действующего на основании Устава, с одной стороны, и ${m(pn)}, именуемое в дальнейшем «${r2}», с другой стороны, заключили настоящий договор о нижеследующем.</p>`;
+ const tail=`<p><b>Ответственность.</b> За нарушение сроков сторона уплачивает неустойку 0,1% от суммы неисполненного обязательства за каждый день просрочки, но не более 10% этой суммы. Стороны освобождаются от ответственности при обстоятельствах непреодолимой силы, включая погодные условия, исключающие работу техники.</p><p><b>Споры</b> разрешаются в претензионном порядке, срок ответа на претензию – 10 рабочих дней, затем в экономическом суде Брестской области.</p>`;
+ const sign=`<p>Директор ______________ Ю.Н. Калиновский</p>`;
+ switch(t.id){
+  case 'mr':return head('ДОГОВОР<br>на выполнение механизированных работ')+parties('Исполнитель','Заказчик')+`<p><b>1. Предмет.</b> Исполнитель выполняет механизированные работы: ${m(v.works)}, по заявкам Заказчика в согласованные сроки.</p><p><b>2. Цена и расчёты.</b> Ориентировочная стоимость – ${m(money(v.sum))}. Оплата в течение ${m(v.pay)} календарных дней после подписания акта выполненных работ.</p><p><b>3. Срок действия</b> – до ${m(v.end)}.</p>`+tail;
+  case 'tr':return head('ДОГОВОР<br>перевозки грузов автомобильным транспортом')+parties('Перевозчик','Заказчик')+`<p><b>1. Предмет.</b> Перевозчик доставляет груз: ${m(v.cargo)}, по заявкам Заказчика.</p><p><b>2. Цена и расчёты.</b> Ориентировочная стоимость – ${m(money(v.sum))}. Оплата в течение ${m(v.pay)} календарных дней после акта.</p><p><b>3. Срок действия</b> – до ${m(v.end)}.</p>`+tail;
+  case 'sale':return head('ДОГОВОР<br>поставки')+parties('Поставщик','Покупатель')+`<p><b>1. Предмет.</b> Поставщик передаёт, а Покупатель принимает и оплачивает ${m(v.goods)}.</p><p><b>2. Цена и расчёты.</b> Сумма договора – ${m(money(v.sum))}. Предоплата – ${m(v.pay)}% до отгрузки.</p><p><b>3. Срок поставки</b> – до ${m(v.end)}.</p>`+tail;
+  case 'add':return head('ДОПОЛНИТЕЛЬНОЕ СОГЛАШЕНИЕ<br>к договору '+esc(v.base||''))+`<p>${ORG} в лице директора ${DIR} и ${m(pn)} договорились:</p><p>1. ${m(v.chg)}.</p><p>2. Сумма по договору составляет ${m(money(v.sum))}.</p><p>3. Остальные условия договора не изменяются. Соглашение является неотъемлемой частью договора.</p>`;
+  case 'claim':return `<div class="rr"><span>Исх. № ПР-__ от ${fdf(0)}</span><span>${m(pn)}</span></div><h4>ПРЕТЕНЗИЯ<br>о погашении задолженности</h4><p>По договору ${m(v.base)} ${ORG} выполнило работы в полном объёме, акты подписаны без замечаний. Задолженность составляет ${m(money(v.sum))}.</p><p>Просим погасить задолженность в течение ${m(v.days)} календарных дней с даты получения претензии. В противном случае предприятие обратится в экономический суд Брестской области с требованием о взыскании долга, неустойки и судебных расходов.</p>`+sign;
+  case 'appeal':return `<div class="rr"><span>Исх. № О-__ от ${fdf(0)}</span><span>${m(v.who)}</span></div><p>Ваше обращение от ${m(v.date||fdf(-1))} о том, что ${m(v.what)}, рассмотрено.</p><p>Сообщаем: ${m(v.act)}.</p><p>Ответ может быть обжалован в вышестоящую организацию в порядке, установленном Законом Республики Беларусь «Об обращениях граждан и юридических лиц».</p>`+sign;
+  case 'poa':return head('ДОВЕРЕННОСТЬ')+`<p>${ORG} в лице директора ${DIR}, действующего на основании Устава, уполномочивает ${m(v.pos)} ${m(v.who)}: ${m(v.pw)}.</p><p>Доверенность выдана без права передоверия и действует до ${m(v.end)}.</p><p>Подпись уполномоченного лица ______________ удостоверяю.</p>`+sign;
+  case 'ord':return `<h4>ПРИКАЗ</h4><div class="rr"><span>${fdf(0)}</span><span>№ ___-ОД</span></div><div class="c">г. Кобрин</div><p><b>${m(v.topic)}</b></p><p>ПРИКАЗЫВАЮ:</p><p>1. ${m(v.text)}.</p><p>2. Контроль за исполнением приказа ${m(v.ctrl)}.</p>`+sign;
+ }
+ return '';
+}
+
+/* state */
+let S;
+function fresh(){return {v:1,anchor:T0.getTime(),me:null,theme:{c:'#166534',name:'Кобринхимсервис'},docs:seedDocs(),mails:seedMails(),tasks:[],seq:300,toggles:{auto:true,draft:true,approve:true,remind:true,digest:true},storage:'gdrive',aicfg:{prov:'claude',fast:'Claude Haiku 5.5',main:'Claude Sonnet 5.5',top:'Claude Opus 5.5',anon:true,dsp:true,log:true}}}
+function load(){
+ try{const s=JSON.parse(localStorage.getItem(LS));if(s&&s.v===1){
+  const shift=Math.round((T0.getTime()-s.anchor)/864e5);
+  if(shift){const f=o=>o==null?o:o-shift;
+   s.docs.forEach(d=>{d.cr=f(d.cr);d.due=f(d.due);d.route.forEach(r=>r.at=f(r.at));d.hist.forEach(h=>h.at=f(h.at));d.cm.forEach(c=>c.at=f(c.at))});
+   s.mails.forEach(m=>{m.at=f(m.at);if(m.ai)m.ai.dl=f(m.ai.dl)});s.tasks.forEach(t=>t.due=f(t.due));s.anchor=T0.getTime()}
+  if(!s.aicfg)s.aicfg=fresh().aicfg;
+  return s}}catch(e){}
+ return fresh();
+}
+function save(){try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}}
+S=load();
+const UI={mail:null,box:'all',folder:'in',draft:null,docf:'all',appr:'me',tpl:'mr',tv:{},set:'brand',q:'',ai:[],part:null,doc:null};
+
+/* theme */
+function onColor(hex){const h=hex.replace('#','');const [r,g,b]=[0,2,4].map(i=>parseInt(h.substr(i,2),16)/255).map(c=>c<=.03928?c/12.92:((c+.055)/1.055)**2.4);return (.2126*r+.7152*g+.0722*b)>.45?'#111111':'#ffffff'}
+function applyTheme(){const r=document.documentElement.style;r.setProperty('--accent',S.theme.c);r.setProperty('--on-acc',onColor(S.theme.c));$('#tName').textContent=S.theme.name;$('#lgName').textContent=S.theme.name;document.querySelectorAll('.sw').forEach(b=>b.classList.toggle('on',b.dataset.c.toLowerCase()===S.theme.c.toLowerCase()))}
+
+/* helpers */
+const me=()=>S.me;
+const U=id=>USERS[id]||{s:String(id||''),i:'?',r:'',g:''};
+const P=id=>id?PARTNERS[id]:null;
+const curStep=d=>d.route.find(s=>s.s==='cur');
+const waitingOn=u=>S.docs.filter(d=>d.status==='На согласовании'&&curStep(d)?.u===u);
+const stChip=s=>{const c={'На согласовании':'proc','Подписан':'ok','Исполнен':'ok','Отклонён':'bad'}[s]||'';return `<span class="chip ${c}">${esc(s)}</span>`};
+const prChip=p=>p==='high'?'<span class="chip bad">Срочно</span>':p==='med'?'<span class="chip warn">Важно</span>':'';
+const mini=d=>`<span class="mini" title="Маршрут">${d.route.map(s=>`<i class="${s.s==='done'?'d':s.s==='cur'?'c':s.s==='rej'?'r':''}"></i>`).join('')}</span>`;
+const forMe=()=>waitingOn(me());
+const openMails=()=>S.mails.filter(m=>!m.done);
+function deadlines(){
+ const out=[];
+ S.docs.forEach(d=>{if(d.due==null||['Исполнен','Отклонён'].includes(d.status)||d.due>60)return;
+  const k=d.status==='Подписан'?(d.type==='Доверенность'?'Истекает доверенность':'Истекает договор'):'Срок документа';
+  out.push({o:d.due,t:d.title,k,who:d.owner,ref:'doc:'+d.id,sub:d.no?'№ '+d.no+(d.p?' · '+P(d.p).n:''):''})});
+ S.mails.forEach(m=>{if(m.done||m.ai.dl==null)return;out.push({o:m.ai.dl,t:m.sub,k:'Ответ на письмо: '+m.ai.type.toLowerCase(),who:m.ai.who,ref:'mail:'+m.id,sub:m.fn})});
+ S.tasks.forEach(t=>{if(!t.done)out.push({o:t.due,t:t.t,k:'На контроле',who:t.who,ref:t.ref||'',sub:t.sub||''})});
+ return out.sort((a,b)=>a.o-b.o);
+}
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove('on'),3400)}
+
+/* nav */
+const NAV=[['today','Сегодня','today'],['mail','Почта','inbox'],['approvals','Согласование','approval'],['docs','Документы','folder_open'],['deadlines','Сроки','event'],['templates','Шаблоны','post_add']];
+const NAV2=[['partners','Контрагенты','apartment'],['setup','Настройки','tune'],['about','О решении','info']];
+function navHtml(list,v){const cnt={mail:openMails().filter(m=>!m.read).length,approvals:forMe().length,deadlines:deadlines().filter(x=>x.o<=3).length};
+ return list.map(([k,n,i])=>`<a class="nav ${k===v?'on':''}" href="#${k}" data-act="closenav">${ic(i)}${n}${cnt[k]?`<span class="n">${cnt[k]}</span>`:''}</a>`).join('')}
+
+function refAttr(ref){const [k,id]=String(ref).split(':');return k==='doc'?`data-act="doc" data-id="${id}"`:k==='mail'?`data-act="go" data-v="mail" data-mail="${id}"`:''}
+function dlRow(x){const dd=day(x.o);return `<div class="dl" ${refAttr(x.ref)}><div class="d ${x.o<0?'hi':''}">${fd(x.o)}<small>${WS[dd.getDay()]} · ${x.o<0?'просрочено':x.o===0?'сегодня':x.o===1?'завтра':'через '+x.o+' дн.'}</small></div><div><div style="font-weight:500">${esc(x.t)}</div><div class="sm mut">${esc(x.k)}${x.sub?' · '+esc(x.sub):''}</div></div><span class="chip">${esc(U(x.who).s)}</span></div>`}
+function apprRow(d){const s=curStep(d);const sign=s&&s.a==='Подпись';
+ return `<div class="appr"><div class="li" style="padding:0" data-act="doc" data-id="${d.id}"><span class="ico">${ic(TICON[d.type]||'description')}</span><div><div class="t">${esc(d.title)}</div><div class="m">${esc(d.type)}${d.no?' № '+esc(d.no):''}${d.p?' · '+esc(P(d.p).n):''}${d.sum?' · '+money(d.sum):''}</div><div class="row" style="margin-top:6px;gap:8px">${mini(d)}<span class="sm mut">${s?esc(s.a)+' · ':''}от ${esc(U(d.owner).s)}</span></div></div></div>
+ <div class="acts">${s&&s.u===me()?`<button class="btn sm ton" data-act="dec" data-id="${d.id}" data-k="ok">${ic(sign?'draw':'check')}${sign?'Подписать':'Согласовать'}</button><button class="btn sm" data-act="doc" data-id="${d.id}">Открыть</button>`:s?`<span class="sm mut">Ждёт: ${esc(U(s.u).s)}</span><button class="btn sm ghost" data-act="remind" data-id="${d.id}">${ic('notifications_active')}Напомнить</button>`:`<button class="btn sm" data-act="doc" data-id="${d.id}">Открыть</button>`}</div></div>`}
+
+/* views */
+const V={};
+V.today=()=>{
+ const u=U(me()),d=day(0),om=openMails(),hi=om.filter(m=>m.ai.pr==='high'),fm=forMe(),dl=deadlines(),wk=dl.filter(x=>x.o<=7),od=dl.filter(x=>x.o<0);
+ const assigned=om.filter(m=>m.ai.who!==me()).length;
+ const main=[...hi.map(m=>({i:'priority_high',r:1,t:m.sub,m:`${m.ai.type} · ${m.fn} · ответ ${rel(m.ai.dl)}`,a:`data-act="go" data-v="mail" data-mail="${m.id}"`})),...fm.slice(0,3).map(x=>({i:'approval',t:x.title,m:`Ждёт вашего решения: ${curStep(x).a.toLowerCase()} · ${x.type}`,a:`data-act="doc" data-id="${x.id}"`})),...od.map(x=>({i:'error',r:1,t:x.t,m:x.k+' · '+rel(x.o),a:refAttr(x.ref)}))];
+ const wd=WD[d.getDay()];
+ const tour=S.tour===false?'':`<section class="card tour"><h2>${ic('school')}Демо за 5 минут<button class="btn sm ghost" data-act="tourx">Скрыть</button></h2><ol>
+  <li>Откройте <a href="#mail" data-act="go" data-v="mail" data-mail="m1">претензию СПК «Луговое-Агро»</a>. ИИ уже разобрал её и подготовил ответ: нажмите «Черновик ответа», затем «На согласование и отправку».</li>
+  <li>Откройте <a href="#mail" data-act="go" data-v="mail" data-mail="m3">проект договора поставки</a>. ИИ нашёл три риска – создайте карточку договора, она уйдёт по маршруту.</li>
+  <li>Нажмите на кружок с инициалами справа вверху и выберите директора: документы ждут его подписи в разделе «Согласование».</li>
+  <li>В разделе <a href="#templates" data-act="go" data-v="templates">«Шаблоны»</a> соберите договор за минуту, в <a href="#setup" data-act="go" data-v="setup">«Настройках»</a> смените цвет и посмотрите, где хранятся файлы.</li>
+  <li>Спросите <a data-act="ai">помощника</a>: «Что горит сегодня?» Вернуть демо в исходное состояние – в меню профиля, «Сбросить демо-данные».</li></ol></section>`;
+ return `<div class="view">${tour}
+ <div class="hero">
+  <section class="card"><div><p class="mut">${wd[0].toUpperCase()+wd.slice(1)}, ${d.getDate()} ${MNF[d.getMonth()]}</p><h1 style="margin-top:6px">Добрый день${u.g?', '+esc(u.g):''}</h1></div>
+   <div><p style="margin-bottom:10px">ИИ разобрал почту двух ящиков. Писем в работе: ${om.length}.</p><div class="digest"><span>срочные: ${hi.length}</span><span>для коллег: ${assigned}</span><span>черновики ответов: ${om.filter(m=>m.ai.draft).length}</span></div></div>
+   <div class="row wrap"><button class="btn" style="background:var(--on-acc);color:var(--accent);border:0" data-act="go" data-v="mail">${ic('inbox')}Открыть почту</button><button class="btn ghost" style="color:inherit" data-act="ai">${ic('auto_awesome')}Спросить помощника</button></div>
+  </section>
+  <div class="kpis">
+   <button class="kpi" data-act="go" data-v="approvals"><b>${fm.length}</b><span>Ждут вашего решения<br><small class="mut">согласование и подпись</small></span></button>
+   <button class="kpi" data-act="go" data-v="mail"><b class="${hi.length?'r':''}">${hi.length}</b><span>Срочных писем<br><small class="mut">претензии, суд, госорганы</small></span></button>
+   <button class="kpi" data-act="go" data-v="deadlines"><b>${wk.length}</b><span>Сроков на неделе<br><small class="mut">${od.length?od.length+' просрочено':'просрочек нет'}</small></span></button>
+  </div>
+ </div>
+ <div class="grid2">
+  <section class="card"><h2>${ic('bolt')}Главное сегодня</h2><div class="list">${main.length?main.map(x=>`<div class="li" ${x.a}><span class="ico ${x.r?'r':''}">${ic(x.i)}</span><div><div class="t">${esc(x.t)}</div><div class="m">${esc(x.m)}</div></div></div>`).join(''):'<p class="empty">Срочного нет</p>'}</div></section>
+  <section class="card"><h2>${ic('event')}Ближайшие сроки<button class="btn sm ghost" data-act="go" data-v="deadlines">Все</button></h2><div class="list">${wk.slice(0,6).map(dlRow).join('')||'<p class="empty">На неделе сроков нет</p>'}</div></section>
+ </div>
+ <section class="card"><h2>${ic('approval')}Ждут вашего решения<button class="btn sm ghost" data-act="go" data-v="approvals">Согласование</button></h2><div class="list">${fm.map(apprRow).join('')||'<p class="empty">Всё согласовано. Новые документы появятся здесь.</p>'}</div></section>
+ </div>`;
+};
+
+V.mail=()=>{
+ let ms=S.mails.filter(m=>UI.folder==='in'?!m.done:m.done);if(UI.box!=='all')ms=ms.filter(m=>m.box===UI.box);
+ const m=S.mails.find(x=>x.id===UI.mail);
+ return `<div class="view"><div class="vhead"><h1>Почта</h1><span class="chip">${ic('sync')}2300599@brest.by</span><span class="chip">${ic('sync')}2300599@mail.ru</span><span class="sm mut">разбор каждые 5 минут</span></div>
+ <div class="mailw ${m?'sel':''}">
+  <section class="card mlist" style="padding:8px 0"><div class="tb"><div class="seg">${[['in','Входящие'],['done','Обработанные']].map(([k,n])=>`<button class="${UI.folder===k?'on':''}" data-act="mf" data-k="${k}">${n}</button>`).join('')}</div><div class="seg">${[['all','Все'],['brest','brest.by'],['mail','mail.ru']].map(([k,n])=>`<button class="${UI.box===k?'on':''}" data-act="mb" data-k="${k}">${n}</button>`).join('')}</div></div>
+  ${ms.map(x=>`<div class="mi ${x.read?'rd':''} ${m&&m.id===x.id?'on':''}" data-act="mo" data-id="${x.id}"><span class="dot ${x.read?'r':''}"></span><span class="fr">${esc(x.fn)}</span><span class="tm">${x.at===0?esc(x.tm):fd(x.at)}</span><span class="sb">${esc(x.sub)}</span><span class="tg"><span class="chip proc">${ic('auto_awesome')}${esc(x.ai.type)}</span>${prChip(x.ai.pr)}${x.ai.dl!=null&&!x.done?`<span class="chip">до ${fd(x.ai.dl)}</span>`:''}${x.done?'<span class="chip ok">обработано</span>':''}</span></div>`).join('')||'<p class="empty">Писем нет</p>'}</section>
+  <section class="mread">${m?mailRead(m):'<div class="card empty">Выберите письмо слева</div>'}</section>
+ </div></div>`;
+};
+function mailRead(m){const a=m.ai;
+ return `<div class="card"><div class="row" style="align-items:flex-start"><button class="ibtn back" data-act="mclose" aria-label="Назад">${ic('arrow_back')}</button><div><h2 style="font-size:20px">${esc(m.sub)}</h2><p class="sm mut" style="margin-top:6px">${esc(m.fn)}${m.p?' &lt;'+esc(P(m.p).e)+'&gt;':''} · ${m.box==='brest'?'2300599@brest.by':'2300599@mail.ru'} · ${m.at===0?'сегодня, '+esc(m.tm):fd(m.at)+', '+esc(m.tm)}</p></div></div></div>
+ <div class="aicard"><div class="hd">${ic('auto_awesome','fill')}Разобрано ИИ<span class="sp"></span>${prChip(a.pr)}</div>
+  <div class="facts"><div><small>Тип</small><b>${esc(a.type)}</b></div><div><small>Срок ответа</small><b class="${a.dl!=null&&a.dl<=7?'hi':''}">${a.dl!=null?fd(a.dl)+' · '+rel(a.dl):'не требуется'}</b></div><div><small>Исполнитель</small><b>${esc(U(a.who).s)}</b></div></div>
+  <p>${esc(a.sum)}</p>
+  ${a.risks.length?`<ul class="risks">${a.risks.map(r=>`<li>${esc(r)}</li>`).join('')}</ul>`:''}
+  ${m.done?`<p class="sm"><span class="chip ok">Обработано</span> ${m.doc?`<a data-act="doc" data-id="${m.doc}" href="#mail">Открыть документ</a>`:''}</p>`:`<div class="row wrap">${a.draft?`<button class="btn pri" data-act="draft" data-id="${m.id}">${ic('edit_note')}Черновик ответа</button>`:''}${a.mk?`<button class="btn ${a.draft?'':'pri'}" data-act="mk" data-id="${m.id}">${ic('note_add')}${a.mk.tpl==='dog'?'Карточка договора на согласование':'Создать документ'}</button>`:''}${a.who!==me()?`<button class="btn" data-act="assign" data-id="${m.id}">${ic('forward')}Передать: ${esc(U(a.who).s)}</button>`:`<button class="btn" data-act="ctrl" data-id="${m.id}">${ic('event_available')}На контроль</button>`}<button class="btn ghost" data-act="mdone" data-id="${m.id}">${ic('done_all')}Обработано</button></div>`}
+ </div>
+ ${UI.draft===m.id?`<div class="card" style="display:grid;gap:12px"><h2>${ic('edit_note')}Черновик ответа</h2><textarea id="draftText" style="min-height:260px">${esc(a.draft)}</textarea><div class="row wrap"><button class="btn pri" data-act="draftsend" data-id="${m.id}">${ic('approval')}На согласование и отправку</button><button class="btn" data-act="copy">${ic('content_copy')}Копировать</button><button class="btn ghost" data-act="draftx">Отмена</button></div><p class="sm mut">Письмо уйдёт с 2300599@brest.by только после подписи директора.</p></div>`:''}
+ <div class="card"><div class="mbody">${esc(m.body)}</div>${m.att.length?`<div class="row wrap" style="margin-top:16px">${m.att.map(f=>`<span class="att">${ic('attach_file')}${esc(f)}</span>`).join('')}</div>`:''}</div>`;
+}
+
+V.approvals=()=>{
+ const tabs=[['me','Ждут меня',forMe()],['sent','Отправил я',S.docs.filter(d=>d.owner===me()&&d.status==='На согласовании')],['all','Все в работе',S.docs.filter(d=>d.status==='На согласовании')],['rej','Отклонённые',S.docs.filter(d=>d.status==='Отклонён')]];
+ const cur=tabs.find(t=>t[0]===UI.appr)||tabs[0];
+ return `<div class="view"><div class="vhead"><h1>Согласование</h1><span class="sp"></span><button class="btn" data-act="go" data-v="setup" data-set="routes">${ic('route')}Маршруты</button></div>
+ <section class="card"><div class="tabs">${tabs.map(([k,n,l])=>`<button class="${k===cur[0]?'on':''}" data-act="at" data-k="${k}">${n} · ${l.length}</button>`).join('')}</div><div class="list">${cur[2].map(apprRow).join('')||'<p class="empty">Пусто</p>'}</div></section></div>`;
+};
+
+V.docs=()=>{
+ const F=[['all','Все'],['На согласовании','На согласовании'],['Черновик','Черновики'],['Подписан','Подписанные'],['Отклонён','Отклонённые'],['Исполнен','Исполненные']];
+ let ds=S.docs.slice();if(UI.docf!=='all')ds=ds.filter(d=>d.status===UI.docf);
+ if(UI.part)ds=ds.filter(d=>d.p===UI.part);
+ return `<div class="view"><div class="vhead"><h1>Документы</h1>${UI.part?`<span class="chip proc">${esc(P(UI.part).n)}<button class="ibtn" style="width:24px;height:24px" data-act="partx" aria-label="Сбросить фильтр">${ic('close')}</button></span>`:''}<span class="sp"></span><span class="sm mut">${ic('add_to_drive')} Google Диск · ${esc(S.theme.name)} – Документы</span><button class="btn pri" data-act="go" data-v="templates">${ic('add')}Создать</button></div>
+ <section class="card"><div class="tabs">${F.map(([k,n])=>`<button class="${UI.docf===k?'on':''}" data-act="df" data-k="${k}">${n}</button>`).join('')}</div>
+ <table class="tbl stack"><thead><tr><th>Документ</th><th>Контрагент</th><th>Сумма</th><th>Статус</th><th>Срок</th></tr></thead><tbody>
+ ${ds.map(d=>`<tr class="c" data-act="doc" data-id="${d.id}"><td><div class="row" style="gap:10px;align-items:flex-start">${ic(TICON[d.type]||'description','mut')}<div><div style="font-weight:500">${esc(d.title)}</div><div class="sm mut">${esc(d.type)}${d.no?' № '+esc(d.no):''}</div></div></div></td><td>${d.p?esc(P(d.p).n):'–'}</td><td class="num">${money(d.sum)}</td><td>${stChip(d.status)}${d.status==='На согласовании'?`<div style="margin-top:6px">${mini(d)}</div>`:''}</td><td>${d.due!=null?`<span class="${d.due<=7&&!['Исполнен','Отклонён'].includes(d.status)?'hi':''}">${fdf(d.due)}</span>`:'–'}</td></tr>`).join('')}
+ </tbody></table>${ds.length?'':'<p class="empty">Нет документов</p>'}</section></div>`;
+};
+
+V.deadlines=()=>{
+ const dl=deadlines();
+ const days=[...Array(14)].map((_,i)=>({i,dd:day(i),n:dl.filter(x=>x.o===i||(i===0&&x.o<0)).length}));
+ const mx=Math.max(1,...days.map(x=>x.n));
+ const G=[['Просрочено',x=>x.o<0,1],['Сегодня',x=>x.o===0],['На этой неделе',x=>x.o>0&&x.o<=7],['Позже',x=>x.o>7]];
+ return `<div class="view"><div class="vhead"><h1>Сроки</h1><span class="sp"></span><span class="sm mut">Напоминание за 3 дня – на почту и в «Сегодня»</span></div>
+ <section class="card"><h2>${ic('bar_chart')}Нагрузка на 2 недели</h2><div class="strip">${days.map(x=>`<div class="${x.i===0?'td':''} ${[0,6].includes(x.dd.getDay())?'we':''} ${x.i>6?'x2':''}"><i style="height:${Math.max(4,x.n/mx*100)}%">${x.n||''}</i><span>${WS[x.dd.getDay()]} ${x.dd.getDate()}</span></div>`).join('')}</div></section>
+ <section class="card">${G.map(([n,f,r])=>{const l=dl.filter(f);return l.length?`<div class="grp ${r?'r':''}">${n} · ${l.length}</div><div class="list">${l.map(dlRow).join('')}</div>`:''}).join('')||'<p class="empty">Сроков нет</p>'}</section></div>`;
+};
+
+V.templates=()=>{
+ const t=TPL.find(x=>x.id===UI.tpl)||TPL[0];
+ if(!UI.tv[t.id]){UI.tv[t.id]={};t.f.forEach(([k,,,v])=>UI.tv[t.id][k]=v)}
+ const v=UI.tv[t.id];
+ const fld=([k,l,ty])=>ty==='partner'?`<label class="f">${l}<select id="tf_${k}" data-k="${k}">${Object.entries(PARTNERS).filter(([,p])=>!['Суд','Госорган'].includes(p.t)).map(([id,p])=>`<option value="${id}" ${v[k]===id?'selected':''}>${esc(p.n)}</option>`).join('')}</select></label>`:ty==='area'?`<label class="f">${l}<textarea id="tf_${k}" data-k="${k}" style="min-height:90px">${esc(v[k])}</textarea></label>`:`<label class="f">${l}<input id="tf_${k}" data-k="${k}" ${ty==='num'?'inputmode="numeric"':''} value="${esc(v[k])}"></label>`;
+ return `<div class="view"><div class="vhead"><h1>Шаблоны</h1><span class="sm mut">Заполните поля – документ соберётся сам</span></div>
+ <div class="tplw"><div class="tpls">${TPL.map(x=>`<button class="tp ${x.id===t.id?'on':''}" data-act="tpl" data-id="${x.id}">${ic(x.i)}<span>${esc(x.n)}<small>Маршрут: ${esc(ROUTES[x.r].n.toLowerCase())}</small></span></button>`).join('')}</div>
+ <div class="gen"><section class="card"><form id="tplForm">${t.f.map(fld).join('')}
+  <div class="row wrap"><button type="button" class="btn ton" data-act="tplai">${ic('auto_awesome')}Заполнить с ИИ</button></div>
+  <button type="button" class="btn pri" data-act="tplgo">${ic('send')}Сохранить на Диск и на согласование</button>
+  <p class="sm mut">Маршрут: ${ROUTES[t.r].steps.map(([u])=>esc(U(u).r)).join(' → ')}</p></form></section>
+ <div class="paper" id="paper">${tplBody(t,v)}</div></div></div></div>`;
+};
+
+V.partners=()=>{
+ const rows=Object.entries(PARTNERS).map(([id,p])=>{const ds=S.docs.filter(d=>d.p===id);const act=ds.filter(d=>d.type==='Договор'&&d.status==='Подписан');return {id,p,n:ds.length,sum:act.reduce((s,d)=>s+d.sum,0)}});
+ return `<div class="view"><div class="vhead"><h1>Контрагенты</h1><span class="sm mut">Карточки собираются из писем и документов автоматически</span></div>
+ <section class="card"><table class="tbl stack"><thead><tr><th>Организация</th><th>Тип</th><th>Документов</th><th>Действующие договоры</th><th>Задолженность</th></tr></thead><tbody>
+ ${rows.map(r=>`<tr class="c" data-act="part" data-id="${r.id}"><td><div style="font-weight:500">${esc(r.p.n)}</div><div class="sm mut">${esc(r.p.e)}</div></td><td>${esc(r.p.t)}</td><td>${r.n}</td><td class="num">${money(r.sum)}</td><td>${r.p.debt?`<span class="hi">${money(r.p.debt)}</span>`:'–'}</td></tr>`).join('')}
+ </tbody></table></section></div>`;
+};
+
+const SET=[['brand','Оформление'],['ai','ИИ-модели'],['storage','Хранилище'],['mailset','Почта'],['users','Пользователи'],['routes','Маршруты'],['plan','Подписка']];
+const PRESETS=[['#00796B','Бирюза',''],['#9D1C44','Бордо',''],['#C2410C','Терракота',''],['#3C4043','Графит','']];
+const PROV=[['claude','Anthropic Claude','Рекомендуем: лучшее качество на русских юридических текстах',['Claude Opus 5.5','Claude Sonnet 5.5','Claude Haiku 5.5']],
+ ['openai','OpenAI GPT','Последние модели GPT по API',['GPT – флагманская модель','GPT – быстрая модель']],
+ ['gemini','Google Gemini','Последние модели Gemini по API',['Gemini Pro','Gemini Flash']],
+ ['ru','YandexGPT или GigaChat','Если важна обработка в российских облаках',['YandexGPT Pro','GigaChat Max']],
+ ['local','Своя модель на сервере предприятия','Открытая модель в закрытом контуре: документы не покидают предприятие',['Qwen','Llama']]];
+const AITASK=[['fast','Сортировка почты','тип письма, срочность, исполнитель'],['main','Разбор и черновики','ответы на письма, документы по шаблонам'],['top','Проверка договоров','риски, протокол разногласий']];
+V.setup=()=>{
+ const c=UI.set;let h='';
+ if(c==='ai'){const a=S.aicfg,pv=PROV.find(p=>p[0]===a.prov)||PROV[0],ms=pv[3];
+  h=`<h2>Модели ИИ</h2><p class="mut sm" style="margin:-6px 0 14px">Пульт подключает нейросети по API. Когда выходят новые, более сильные модели, nestudio переключает Пульт на них в рамках поддержки – без переделки программы и без действий с вашей стороны.</p>
+  <div class="aicard" style="margin-bottom:16px"><div class="hd">${ic('info')}Сейчас – демо-режим</div><p class="sm">Разбор писем и черновики в демо подготовлены заранее. Настоящую модель nestudio подключает на этапе проверки на ваших документах.</p></div>
+  <div style="display:grid;gap:10px">${PROV.map(([k,n,d])=>`<div class="opt ${a.prov===k?'on':''}" data-act="aiprov" data-k="${k}">${ic(k==='local'?'dns':'psychology')}<div style="flex:1"><b>${esc(n)}</b><p class="sm mut">${esc(d)}</p></div>${a.prov===k?'<span class="chip proc">Выбрано</span>':''}</div>`).join('')}</div>
+  <h3 style="margin:22px 0 4px">Какая модель на какую задачу</h3><p class="sm mut" style="margin-bottom:6px">Простое – быстрой модели, сложное – самой сильной. Так быстрее и дешевле.</p>
+  ${AITASK.map(([k,n,d])=>`<div class="tog" style="cursor:default"><span style="flex:1">${n}<br><small class="mut">${d}</small></span><select id="aim_${k}" data-aim="${k}" style="max-width:230px">${ms.map(m=>`<option ${a[k]===m?'selected':''}>${esc(m)}</option>`).join('')}</select></div>`).join('')}
+  <h3 style="margin:22px 0 4px">Защита данных</h3>
+  ${[['anon','Обезличивать перед отправкой в ИИ: ФИО, адреса и телефоны заменяются метками'],['dsp','Не отправлять в ИИ документы с пометкой «Для служебного пользования»',1],['log','Журнал запросов к ИИ: кто, когда, по какому документу']].map(([k,n,l])=>`<label class="tog"><input type="checkbox" id="ait_${k}" data-act="aitog" data-k="${k}" ${a[k]?'checked':''} ${l?'disabled':''}><span>${n}${l?'<br><small class="mut">Всегда включено</small>':''}</span></label>`).join('')}
+  <p class="sm mut" style="margin-top:12px">Ключи API хранятся на сервере nestudio и в браузер не попадают.</p>
+  <div class="row" style="margin-top:12px"><button class="btn" data-act="toastx" data-t="Демо-режим: модель не подключена. В рабочей версии проверка занимает пару секунд.">${ic('network_check')}Проверить подключение</button></div>`}
+ if(c==='brand')h=`<h2>Фирменный цвет</h2><p class="mut sm" style="margin:-6px 0 14px">Сейчас – зелёный цвет с логотипа предприятия. Если хочется другой – выберите из готовых или задайте свой: поменяются кнопки, акценты, меню и экран входа.</p>
+  <div class="presets">${PRESETS.map(([x,n,s])=>`<button class="pre ${S.theme.c.toLowerCase()===x.toLowerCase()?'on':''}" data-act="brand" data-c="${x}"><i style="background:${x}"></i><span>${n}<small>${s||x}</small></span></button>`).join('')}
+   <label class="pre" for="cpick"><i style="background:conic-gradient(red,yellow,lime,cyan,blue,magenta,red)"></i><span>Свой цвет<small>${esc(S.theme.c)}</small></span><input type="color" id="cpick" value="${esc(S.theme.c)}" style="width:0;height:0;opacity:0;border:0;padding:0"></label></div>
+  <div class="row wrap" style="margin-top:12px"><button class="btn sm ghost" data-act="brand" data-c="#166534" ${S.theme.c.toLowerCase()==="#166534"?"disabled":""}>${ic("restart_alt")}Вернуть исходный зелёный</button></div><div style="display:grid;gap:12px;margin-top:20px;max-width:520px"><label class="f">Название в шапке<input id="tnInp" value="${esc(S.theme.name)}"></label>
+  <div class="row wrap"><span class="btn pri">${ic('check')}Так выглядит кнопка</span><span class="chip proc">Так – метка</span><span class="sm" style="color:var(--acc-ink)">Так – ссылка</span></div></div>`;
+ if(c==='storage')h=`<h2>Где хранятся документы</h2><p class="mut sm" style="margin:-6px 0 14px">Файлы лежат в аккаунте предприятия, а не у разработчика. Приложение хранит только карточки и маршруты.</p>
+  <div style="display:grid;gap:10px">${[['gdrive','add_to_drive','Google Диск','Общий диск предприятия, совместное редактирование в Google Документах. Рекомендуем.'],['mailru','cloud','Облако Mail.ru','Если почта предприятия уже на mail.ru – один аккаунт на всё.'],['yandex','cloud_circle','Яндекс Диск','Через Яндекс 360 для бизнеса.'],['server','dns','Сервер предприятия','Для закрытого контура: папка на своём сервере, без внешних облаков.']].map(([k,i,n,s])=>`<div class="opt ${S.storage===k?'on':''}" data-act="stor" data-k="${k}">${ic(i)}<div style="flex:1"><b>${n}</b><p class="sm mut">${s}</p></div>${S.storage===k?'<span class="chip ok">Подключено</span>':''}</div>`).join('')}</div>
+  <h3 style="margin:20px 0 10px">Структура папок – создаётся автоматически</h3><div class="tree">${[esc(S.theme.name)+' – Документы','01_Входящие / 2026 / 12','02_Договоры / 2027','03_Претензии_и_суды','04_Обращения','05_Приказы','06_Доверенности','07_Исходящие','_Шаблоны','_Архив'].map((x,i)=>`<div style="padding-left:${i?22:0}px">${ic(i?'folder':'folder_shared')}${x}</div>`).join('')}</div>`;
+ if(c==='mailset')h=`<h2>Почтовые ящики</h2><div class="list" style="margin-bottom:16px">${[['2300599@brest.by','Основной ящик · IMAP'],['2300599@mail.ru','Дополнительный · Mail.ru']].map(([a,b])=>`<div class="li" style="cursor:default"><span class="ico">${ic('mail')}</span><div style="flex:1"><div class="t">${a}</div><div class="m">${b} · проверка каждые 5 минут</div></div><span class="chip ok">Подключён</span></div>`).join('')}</div>
+  <h2>Что делает ИИ</h2>${[['auto','Разбирать входящие: тип, срок ответа, исполнитель'],['draft','Готовить черновики ответов и документов'],['approve','Ничего не отправлять без согласования и подписи',1],['remind','Напоминать о сроках за 3 дня'],['digest','Сводка на почту каждое утро в 8:30']].map(([k,n,l])=>`<label class="tog"><input type="checkbox" id="tg_${k}" data-act="tog" data-k="${k}" ${S.toggles[k]?'checked':''} ${l?'disabled':''}><span>${n}${l?'<br><small class="mut">Всегда включено – требование безопасности</small>':''}</span></label>`).join('')}`;
+ if(c==='users')h=`<h2>Пользователи и роли</h2><table class="tbl stack" style="margin-top:4px"><thead><tr><th>Сотрудник</th><th>Роль</th><th>Права</th><th>Вход</th></tr></thead><tbody>${Object.entries(USERS).map(([id,u])=>`<tr><td><div class="row" style="gap:10px"><span class="av ${id===me()?'':'g'}">${u.i}</span>${esc(u.s)}</div></td><td>${esc(u.r)}</td><td>${esc(u.rights)}</td><td>${id==='kan'?'общий ящик':'Google или Mail.ru'}</td></tr>`).join('')}</tbody></table><div class="row" style="margin-top:14px"><button class="btn" data-act="toastx" data-t="Приглашение придёт сотруднику на рабочую почту (в рабочей версии)">${ic('person_add')}Пригласить сотрудника</button></div>`;
+ if(c==='routes')h=`<h2>Маршруты согласования</h2><p class="mut sm" style="margin:-6px 0 14px">Кто и в каком порядке смотрит документ. На шаг – 2 рабочих дня, потом напоминание и сообщение директору.</p><div class="list">${Object.values(ROUTES).map(r=>`<div style="padding:14px 0"><b>${esc(r.n)}</b><div class="stepsrow" style="margin-top:8px">${r.steps.map(([u,a],i)=>`${i?ic('arrow_forward','mut'):''}<span class="chip">${esc(U(u).r)} · ${esc(a.toLowerCase())}</span>`).join('')}</div></div>`).join('')}</div><button class="btn" data-act="toastx" data-t="Редактор маршрутов: шаги перетаскиванием, условия по сумме и типу документа – на этапе пилота">${ic('add')}Новый маршрут</button>`;
+ if(c==='plan')h=`<h2>Подписка</h2><p class="mut sm" style="margin:-6px 0 14px">Цены – предложение nestudio, уточняются в договоре.</p><div class="plans">${[['Старт','49','до 5 пользователей',['Почта: 1 ящик, ИИ-разбор','Реестр и согласование','10 шаблонов','Google Диск или Облако Mail.ru']],['Предприятие','129','до 25 пользователей',['Всё из «Старт»','2 и более почтовых ящика','Шаблоны и маршруты под предприятие','Контроль сроков, отчёты','Поддержка в рабочее время'],1],['Группа','по запросу','несколько предприятий',['Всё из «Предприятие»','Общий реестр для вышестоящей организации','Сервер заказчика','ЭЦП и СМДО']]].map(([n,p,s,l,on])=>`<div class="plan ${on?'on':''}"><b>${n}</b><div class="pr">${p}${/\d/.test(p)?'<small class="sm mut"> BYN / мес</small>':''}</div><span class="sm mut">${s}</span><ul>${l.map(x=>`<li>${x}</li>`).join('')}</ul>${on?'<span class="chip proc">Текущий тариф (демо)</span>':''}</div>`).join('')}</div>`;
+ return `<div class="view"><div class="vhead"><h1>Настройки</h1></div><div class="tabs">${SET.map(([k,n])=>`<button class="${k===c?'on':''}" data-act="set" data-k="${k}">${n}</button>`).join('')}</div><section class="card">${h}</section></div>`;
+};
+
+V.about=()=>`<div class="view"><div class="vhead"><h1>О решении</h1></div>
+ <section class="card"><h2>Как проходит документ</h2><div class="flow">${[['mail','Письмо пришло','brest.by и mail.ru в одном окне'],['auto_awesome','ИИ разобрал','тип, срок, исполнитель, риски'],['edit_note','Черновик','ответ или документ по шаблону'],['route','Согласование','юрист, бухгалтер, инженер'],['draw','Подпись','директор, ЭЦП ГосСУОК'],['add_to_drive','Отправка и архив','письмо ушло, файл на Диске']].map(([i,b,s])=>`<div>${ic(i)}<b>${b}</b><small>${s}</small></div>`).join('')}</div></section>
+ <div class="grid2">
+  <section class="card"><h2>${ic('shield')}Безопасность</h2><ul class="risks"><li>Документы – в облаке или на сервере предприятия, доступ по ролям.</li><li>Вход через Google или Mail.ru, пароли приложение не хранит.</li><li>Журнал действий: кто открыл, согласовал, отправил.</li><li>Ничего не уходит наружу без подписи директора.</li><li>Обработка персональных данных – по Закону № 99-З «О защите персональных данных».</li><li>Письма предприятия не используются для обучения ИИ.</li></ul></section>
+  <section class="card"><h2>${ic('compare_arrows')}Чем отличается от крупных СЭД</h2><ul class="risks"><li>Маршруты, сроки и журнал – как в Directum и подобных системах.</li><li>Запуск за недели, без своего сервера: работает в браузере.</li><li>ИИ читает почту и готовит черновики – юрист проверяет, а не печатает.</li><li>Цвет и название под предприятие – за минуту в настройках.</li><li>Подписка вместо лицензий: платите за пользователей.</li><li>Нейросети подключаются по API – Claude, GPT, Gemini или своя модель. Переходим на лучшие по мере выхода.</li></ul></section>
+ </div>
+ <section class="card"><h2>${ic('timeline')}Этапы</h2>
+  ${[['Сейчас','Демо-версия',['Все экраны и сценарии на условных данных','Обсуждение с юрисконсультом и директором']],['4–6 недель','Пилот на предприятии',['Подключение 2300599@brest.by и mail.ru, Google Диска','8 шаблонов предприятия, маршруты под штатное расписание','ИИ-разбор писем и черновики ответов, журнал обращений']],['Следующий этап','Рабочая система',['Подпись ЭЦП (ГосСУОК), отчёты, мобильная версия','Интеграция с СМДО для писем госорганам','Обучение сотрудников, поддержка']],['Дальше','Продукт nestudio',['Тиражирование для агросервисных и других госпредприятий','Свой цвет и шаблоны у каждого предприятия']]].map(([w,n,l])=>`<div class="stage"><div class="w">${w}</div><div><b>${n}</b><ul>${l.map(x=>`<li>${x}</li>`).join('')}</ul></div></div>`).join('')}
+ </section>
+ <p class="sm mut">Демо-версия. Письма, документы, суммы и контрагенты условные. Разработка – nestudio, nestudio.by.</p></div>`;
+
+V.found=()=>{
+ const q=UI.q.trim().toLowerCase();
+ const ds=S.docs.filter(d=>[d.title,d.no,d.type,d.p&&P(d.p).n].join(' ').toLowerCase().includes(q));
+ const ms=S.mails.filter(m=>[m.sub,m.fn,m.body].join(' ').toLowerCase().includes(q));
+ const ps=Object.entries(PARTNERS).filter(([,p])=>p.n.toLowerCase().includes(q));
+ return `<div class="view"><div class="vhead"><h1>Поиск: «${esc(UI.q)}»</h1></div>
+ <section class="card"><h2>Документы · ${ds.length}</h2><div class="list">${ds.map(d=>`<div class="li" data-act="doc" data-id="${d.id}"><span class="ico">${ic(TICON[d.type]||'description')}</span><div><div class="t">${esc(d.title)}</div><div class="m">${esc(d.type)} ${d.no?'№ '+esc(d.no):''} · ${esc(d.status)}</div></div></div>`).join('')||'<p class="empty">Нет</p>'}</div></section>
+ <section class="card"><h2>Письма · ${ms.length}</h2><div class="list">${ms.map(m=>`<div class="li" data-act="go" data-v="mail" data-mail="${m.id}"><span class="ico">${ic('mail')}</span><div><div class="t">${esc(m.sub)}</div><div class="m">${esc(m.fn)}</div></div></div>`).join('')||'<p class="empty">Нет</p>'}</div></section>
+ <section class="card"><h2>Контрагенты · ${ps.length}</h2><div class="list">${ps.map(([id,p])=>`<div class="li" data-act="part" data-id="${id}"><span class="ico">${ic('apartment')}</span><div><div class="t">${esc(p.n)}</div><div class="m">${esc(p.t)}</div></div></div>`).join('')||'<p class="empty">Нет</p>'}</div></section></div>`;
+};
+
+/* doc sheet */
+function docSheet(d){
+ const s=curStep(d);const mine=s&&s.u===me()&&d.status==='На согласовании';const sign=s&&s.a==='Подпись';
+ const path=`${S.theme.name} – Документы / ${FOLDER[d.type]||'07_Исходящие'} / ${day(d.cr).getFullYear()}`;
+ return `<div class="row" style="margin-bottom:14px;flex-wrap:wrap"><span class="chip">${ic(TICON[d.type]||'description')}${esc(d.type)}${d.no?' № '+esc(d.no):''}</span>${stChip(d.status)}<span class="sp"></span><button class="ibtn" data-act="mx" aria-label="Закрыть">${ic('close')}</button></div>
+ <h2 style="font-size:clamp(20px,2.4vw,26px);margin-bottom:18px">${esc(d.title)}</h2>
+ <div class="dgrid"><div style="display:grid;gap:16px">
+  <section class="card"><dl class="props" style="margin:0"><dt>Контрагент</dt><dd>${d.p?esc(P(d.p).n):'–'}</dd><dt>Сумма</dt><dd>${money(d.sum)}</dd><dt>Создан</dt><dd>${fdf(d.cr)} · ${esc(U(d.owner).s)}</dd><dt>Срок</dt><dd>${d.due!=null?fdf(d.due)+' · '+rel(d.due):'–'}</dd><dt>Маршрут</dt><dd>${esc(ROUTES[d.rk].n)}</dd><dt>Хранение</dt><dd>${esc(path)}</dd></dl></section>
+  ${d.files.length?`<section class="card"><h2>Файлы</h2><div style="display:grid;gap:8px">${d.files.map(f=>`<div class="file">${ic(/\.pdf$/.test(f)?'picture_as_pdf':/\.xlsx$/.test(f)?'table':'description')}<span style="flex:1;overflow-wrap:anywhere">${esc(f)}</span><button class="btn sm ghost" data-act="toastx" data-t="В рабочей версии файл откроется в Google Документах">Открыть</button></div>`).join('')}</div></section>`:''}
+  ${d.body?`<div class="paper">${d.body}</div>`:''}
+  ${d.ai&&d.ai.length?`<div class="aicard"><div class="hd">${ic('auto_awesome','fill')}Проверка ИИ</div><ul class="risks">${d.ai.map(r=>`<li>${esc(r)}</li>`).join('')}</ul></div>`:''}
+  <section class="card"><h2>Обсуждение</h2>${d.cm.map(c=>`<div class="cm"><span class="av g">${U(c.u).i}</span><div><b class="sm">${esc(U(c.u).s)}</b> <span class="sm mut">${fd(c.at)}</span><p>${esc(c.t)}</p></div></div>`).join('')||'<p class="sm mut" style="margin-bottom:10px">Комментариев пока нет</p>'}
+   <form class="row" id="cmForm" style="margin-top:8px"><input id="cmInp" placeholder="Комментарий для участников маршрута"><button class="btn" aria-label="Отправить комментарий">${ic('send')}</button></form></section>
+ </div>
+ <aside style="display:grid;gap:16px">
+  <section class="card"><h2>${ic('route')}Маршрут</h2><div>${d.route.map(r=>`<div class="st ${r.s}"><span class="c">${r.s==='done'?ic('check'):r.s==='rej'?ic('close'):r.s==='cur'?ic(r.a==='Подпись'?'draw':'hourglass_top'):''}</span><div><b>${esc(U(r.u).s)}</b><small>${esc(U(r.u).r)} · ${esc(r.a.toLowerCase())}${r.at!=null&&r.s!=='wait'?' · '+(r.s==='cur'?'с '+fd(r.at):fd(r.at)):''}</small>${r.n?`<q>${esc(r.n)}</q>`:''}</div></div>`).join('')}</div>
+  ${mine?`<label class="f" style="margin-top:4px">Комментарий к решению<textarea id="decNote" style="min-height:70px" placeholder="Необязательно"></textarea></label><div style="display:grid;gap:8px;margin-top:10px"><button class="btn pri" data-act="dec" data-id="${d.id}" data-k="ok">${ic(sign?'draw':'check')}${sign?'Подписать ЭЦП':'Согласовать'}</button>${sign?'':`<button class="btn" data-act="dec" data-id="${d.id}" data-k="note">${ic('rate_review')}Согласовать с замечаниями</button>`}<button class="btn bad" data-act="dec" data-id="${d.id}" data-k="rej">${ic('undo')}Вернуть на доработку</button></div>`:''}
+  ${d.status==='Черновик'&&d.owner===me()?`<button class="btn pri" style="margin-top:8px;width:100%" data-act="start" data-id="${d.id}">${ic('send')}Отправить по маршруту</button>`:''}
+  ${d.status==='Отклонён'&&d.owner===me()?`<button class="btn pri" style="margin-top:8px;width:100%" data-act="restart" data-id="${d.id}">${ic('replay')}Исправлено – отправить снова</button>`:''}
+  ${!mine&&s&&d.status==='На согласовании'?`<button class="btn" style="margin-top:8px;width:100%" data-act="remind" data-id="${d.id}">${ic('notifications_active')}Напомнить: ${esc(U(s.u).s)}</button>`:''}
+  </section>
+  <section class="card"><h2>История</h2><div style="display:grid;gap:8px">${d.hist.slice().reverse().map(h=>`<div class="sm"><span class="mut">${fd(h.at)}</span> · ${esc(h.t)}</div>`).join('')}</div></section>
+ </aside></div>`;
+}
+function openDoc(id){const d=S.docs.find(x=>x.id===id);if(!d)return;UI.doc=id;$('#sheet').innerHTML=docSheet(d);$('#modal').hidden=false;$('#sheet').scrollTop=0}
+function refreshDoc(){if(!$('#modal').hidden&&UI.doc){const d=S.docs.find(x=>x.id===UI.doc);if(d)$('#sheet').innerHTML=docSheet(d)}}
+function closeDoc(){$('#modal').hidden=true;UI.doc=null}
+
+function newDoc({tpl,type,title,p,sum,files,body,due,ai}){
+ const id='d'+(++S.seq);const steps=ROUTES[tpl].steps;
+ const route=[];let started=false;
+ if(steps[0][0]!==me())route.push({u:me(),a:'Подготовил',s:'done',at:0,n:''});
+ steps.forEach(([u,a])=>{if(!started&&u===me())route.push({u,a,s:'done',at:0,n:''});else{route.push({u,a,s:started?'wait':'cur',at:started?null:0,n:''});started=true}});
+ const nos={'Договор':'__/2027','Ответ на обращение':'О-'+(S.seq-285),'Ответ на претензию':'И-'+(S.seq-98)};
+ const d={id,no:nos[type]||String(S.seq),type,title,p:p||null,sum:sum||0,status:'На согласовании',owner:me(),cr:0,due:due??14,rk:tpl,route,files:files||[],cm:[],ai:ai||null,hist:[{at:0,t:'Создан: '+U(me()).s},{at:0,t:'Отправлен по маршруту'}],body:body||''};
+ if(!route.some(r=>r.s==='cur'))d.status='Подписан';
+ S.docs.unshift(d);save();return d;
+}
+
+function decide(id,k){
+ const d=S.docs.find(x=>x.id===id);if(!d)return;const s=curStep(d);if(!s)return;
+ const note=($('#decNote')?.value||'').trim();
+ if(k==='rej'){s.s='rej';s.at=0;s.n=note||'Нужна доработка';d.status='Отклонён';d.hist.push({at:0,t:`Возвращено на доработку: ${U(me()).s}`});toast('Документ возвращён автору: '+U(d.owner).s)}
+ else{s.s='done';s.at=0;s.n=note||(k==='note'?'С замечаниями':'');const nx=d.route[d.route.indexOf(s)+1];
+  d.hist.push({at:0,t:`${s.a}: ${U(me()).s} – ${s.a==='Подпись'?'подписано ЭЦП':k==='note'?'согласовано с замечаниями':'согласовано'}`});
+  if(nx){nx.s='cur';nx.at=0;toast(`Согласовано. Документ ушёл: ${U(nx.u).s}`)}
+  else{d.status='Подписан';toast(/^Ответ|Исходящее/.test(d.type)?'Подписано. Письмо отправлено, копия – на Диске':'Подписано ЭЦП. Документ – на Google Диске')}}
+ save();render();refreshDoc();
+}
+
+/* AI */
+function aiAnswer(q){
+ const l=q.toLowerCase();const dl=deadlines();
+ if(/гор|срочн|сегодня|главн/.test(l)){const hi=openMails().filter(m=>m.ai.pr==='high');const near=dl.filter(x=>x.o<=3&&!x.ref.startsWith('mail'));return `Срочно:\n${hi.map(m=>`• ${m.sub} – ответ до ${fd(m.ai.dl)}`).join('\n')||'• срочных писем нет'}${near.length?'\n'+near.map(x=>`• ${x.t} – ${rel(x.o)}`).join('\n'):''}\n\nНа вашем согласовании: ${forMe().length}.`}
+ if(/риск|провер|поставк|агрохим/.test(l)){const m=S.mails.find(x=>x.id==='m3');return `Договор поставки от ООО «АгроХимСнаб», 312 000 BYN:\n${m.ai.risks.map(r=>'• '+r).join('\n')}\n\nПредлагаю протокол разногласий: неустойка 0,1% для обеих сторон с ограничением 10%, предоплата 30%, споры – экономический суд Брестской области.`}
+ if(/претенз|луговое|неустойк/.test(l))return `Претензия № 112 СПК «Луговое-Агро»: требуют 1 840 BYN за просрочку 6 дней.\nПозиция: 18–21 ноября шли дожди, это непреодолимая сила по п. 8.1 договора. Черновик ответа готов – откройте письмо в «Почте».\nСрок ответа – ${fd(13)}.`;
+ if(/истека|январ|продл|пролонг|заканч/.test(l)){const x=S.docs.filter(d=>d.status==='Подписан'&&d.due!=null&&d.due<=45);return `В ближайшие 45 дней истекают:\n${x.map(d=>`• ${d.title}${d.p?' – '+P(d.p).n:''}, до ${fdf(d.due)}`).join('\n')||'• ничего'}\n\nДля договора аренды 3-А уже готовится допсоглашение ДС-2.`}
+ if(/соглас|подпис|кто|жд|задерж/.test(l)){const w={};S.docs.filter(d=>d.status==='На согласовании').forEach(d=>{const u=curStep(d).u;w[u]=(w[u]||0)+1});return `Документы в работе по сотрудникам:\n${Object.entries(w).map(([u,n])=>`• ${U(u).s} – ${n}`).join('\n')||'• всё согласовано'}`}
+ if(/заречье|суд|долг/.test(l))return `СПК «Заречье»: долг 12 460 BYN. Претензия ПР-9 отправлена ${fd(-48)}, ответа не было. Иск принят, суд просит подлинники договора, актов и претензии – подготовить до ${fd(14)}.\nДоговор поставки 7-Р/2027 с ними отклонён бухгалтерией – только предоплата.`;
+ return 'В рабочей версии отвечаю по всем документам и письмам предприятия на Диске. В демо понимаю вопросы о срочном, рисках договора поставки, претензии, суде с «Заречьем», истекающих договорах и согласованиях.';
+}
+function aiRender(){$('#msgs').innerHTML=UI.ai.map(m=>`<div class="msg ${m.u?'u':'b'}">${esc(m.t)}</div>`).join('');$('#msgs').scrollTop=1e6;
+ $('#sugg').innerHTML=['Что горит сегодня?','Проверь договор поставки','Ответ на претензию','Что истекает скоро?','Кто задерживает согласование?'].map(s=>`<button data-act="ask" data-q="${s}">${s}</button>`).join('')}
+function ask(q){UI.ai.push({u:1,t:q});UI.ai.push({t:'…'});aiRender();setTimeout(()=>{UI.ai[UI.ai.length-1].t=aiAnswer(q);aiRender()},450)}
+
+/* render */
+function render(){
+ if(!me()){$('#login').hidden=false;$('#app').hidden=true;return}
+ $('#login').hidden=true;$('#app').hidden=false;
+ let v=location.hash.slice(1);if(!V[v])v='today';
+ $('#navList').innerHTML=navHtml(NAV,v);$('#navList2').innerHTML=navHtml(NAV2,v);
+ $('#main').innerHTML=V[v]();
+ $('#meAv').textContent=U(me()).i;
+ const b=deadlines().filter(x=>x.o<=1).length;$('#bell').textContent=b;$('#bell').hidden=!b;
+}
+function go(v){if(location.hash.slice(1)===v)render();else location.hash=v}
+
+/* actions */
+const A={
+ login:t=>{S.me=t.dataset.u;UI.appr='me';UI.mail=null;UI.draft=null;save();if(!V[location.hash.slice(1)])location.hash='today';render();toast('Вход выполнен: '+U(S.me).s)},
+ sso:t=>toast(`Вход через ${t.dataset.p} – в рабочей версии. В демо выберите сотрудника ниже.`),
+ brand:t=>{S.theme.c=t.dataset.c;save();applyTheme();if(me()&&location.hash==='#setup')render()},
+ go:t=>{if(t.dataset.mail){UI.mail=t.dataset.mail;const m=S.mails.find(x=>x.id===UI.mail);if(m){m.read=true;UI.folder=m.done?'done':'in'}UI.draft=null;save()}if(t.dataset.set)UI.set=t.dataset.set;closeDoc();go(t.dataset.v)},
+ navt:()=>document.body.classList.toggle('nav-open'),
+ closenav:()=>document.body.classList.remove('nav-open'),
+ me:()=>{const p=$('#pop');if(!p.hidden){p.hidden=true;return}const u=U(me());p.innerHTML=`<div class="row" style="padding:8px"><span class="av">${u.i}</span><div><b>${esc(u.s)}</b><div class="sm mut">${esc(u.r)}</div></div></div><div class="sm mut" style="padding:8px 8px 4px">Посмотреть глазами сотрудника (демо)</div>${Object.entries(USERS).map(([id,x])=>{const n=waitingOn(id).length;return `<button class="${id===me()?'on':''}" data-act="sw" data-u="${id}"><span class="av g">${x.i}</span><span>${esc(x.s)}<br><small class="mut">${esc(x.r)}${n?' · ждут: '+n:''}</small></span></button>`}).join('')}<button data-act="reset">${ic('restart_alt')}Сбросить демо-данные</button><button data-act="out">${ic('logout')}Выйти</button>`;p.hidden=false},
+ sw:t=>{S.me=t.dataset.u;UI.appr='me';UI.mail=null;UI.draft=null;save();$('#pop').hidden=true;render();toast('Вы смотрите как: '+U(S.me).s+', '+U(S.me).r.toLowerCase())},
+ out:()=>{S.me=null;save();$('#pop').hidden=true;render()},
+ reset:()=>{const c=S.theme,m=S.me;S=fresh();S.theme=c;S.me=m;save();$('#pop').hidden=true;UI.mail=null;UI.draft=null;render();toast('Демо-данные восстановлены')},
+ mo:t=>{UI.mail=t.dataset.id;UI.draft=null;const m=S.mails.find(x=>x.id===UI.mail);if(m)m.read=true;save();render()},
+ mclose:()=>{UI.mail=null;render()},
+ mf:t=>{UI.folder=t.dataset.k;UI.mail=null;render()},
+ mb:t=>{UI.box=t.dataset.k;render()},
+ draft:t=>{UI.draft=t.dataset.id;render();setTimeout(()=>$('#draftText')?.focus(),50)},
+ draftx:()=>{UI.draft=null;render()},
+ copy:async()=>{try{await navigator.clipboard.writeText($('#draftText').value);toast('Текст скопирован')}catch(e){toast('Не удалось скопировать – выделите текст вручную')}},
+ draftsend:t=>{const m=S.mails.find(x=>x.id===t.dataset.id);const txt=$('#draftText').value;const mk=m.ai.mk||{tpl:'prikaz',type:'Исходящее письмо',title:'Ответ: '+m.sub,p:m.p,sum:0};
+  const body=`<div class="rr"><span>Исх. от ${fdf(0)}</span><span>${esc(m.fn)}</span></div>`+txt.split(/\n\s*\n/).map(x=>`<p>${esc(x).replace(/\n/g,'<br>')}</p>`).join('');
+  const d=newDoc({...mk,files:[mk.title.replace(/[«»"№]/g,'').trim().replace(/\s+/g,'_').slice(0,48)+'_v1.docx'],body,due:m.ai.dl});m.done=true;m.doc=d.id;UI.draft=null;save();render();openDoc(d.id);toast('Ответ отправлен по маршруту: '+U(curStep(d)?.u).s)},
+ mk:t=>{const m=S.mails.find(x=>x.id===t.dataset.id);const mk=m.ai.mk;const ai=mk.tpl==='dog'?m.ai.risks.concat(['Рекомендация: протокол разногласий – неустойка 0,1% для обеих сторон, предоплата 30%, споры в экономическом суде Брестской области.']):null;
+  const d=newDoc({...mk,files:m.att.length?m.att.slice():[mk.title.replace(/[«»"№]/g,'').trim().replace(/\s+/g,'_').slice(0,40)+'_v1.docx'],due:m.ai.dl,ai});m.done=true;m.doc=d.id;save();render();openDoc(d.id);toast('Карточка создана, файлы сохранены на Диск')},
+ assign:t=>{const m=S.mails.find(x=>x.id===t.dataset.id);S.tasks.push({t:m.sub,who:m.ai.who,due:m.ai.dl??7,ref:'mail:'+m.id,sub:m.fn});m.done=true;save();render();toast(`Передано: ${U(m.ai.who).s}. Срок – ${m.ai.dl!=null?fd(m.ai.dl):'без срока'}, контроль – у вас`)},
+ ctrl:t=>{const m=S.mails.find(x=>x.id===t.dataset.id);S.tasks.push({t:m.sub,who:me(),due:m.ai.dl??7,ref:'mail:'+m.id,sub:m.fn});m.done=true;save();render();toast('Поставлено на контроль, напоминание за 3 дня')},
+ mdone:t=>{const m=S.mails.find(x=>x.id===t.dataset.id);m.done=true;save();UI.mail=null;render();toast('Письмо перенесено в «Обработанные»')},
+ doc:t=>openDoc(t.dataset.id),
+ mx:()=>closeDoc(),
+ dec:t=>decide(t.dataset.id,t.dataset.k),
+ remind:t=>{const d=S.docs.find(x=>x.id===t.dataset.id);toast('Напоминание отправлено: '+U(curStep(d)?.u).s)},
+ start:t=>{const d=S.docs.find(x=>x.id===t.dataset.id);let f=false;d.route.forEach(r=>{if(f)return;if(r.u===me()){r.s='done';r.at=0}else{r.s='cur';r.at=0;f=true}});d.status=f?'На согласовании':'Подписан';d.hist.push({at:0,t:'Отправлен по маршруту'});save();render();refreshDoc();toast(f?'Отправлено: '+U(curStep(d).u).s:'Документ подписан')},
+ restart:t=>{const d=S.docs.find(x=>x.id===t.dataset.id);d.route.forEach(r=>{if(r.s==='rej'){r.s='cur';r.at=0;r.n=''}});d.status='На согласовании';d.hist.push({at:0,t:'Исправлен и отправлен повторно'});save();render();refreshDoc();toast('Отправлено повторно: '+U(curStep(d).u).s)},
+ at:t=>{UI.appr=t.dataset.k;render()},
+ df:t=>{UI.docf=t.dataset.k;render()},
+ part:t=>{UI.part=t.dataset.id;UI.docf='all';go('docs')},
+ partx:(t,e)=>{e.stopPropagation();UI.part=null;render()},
+ tpl:t=>{UI.tpl=t.dataset.id;render()},
+ tplai:()=>{const t=TPL.find(x=>x.id===UI.tpl);const v=UI.tv[t.id];let msg='ИИ заполнил поля по данным реестра и почты';
+  if(t.id==='sale'&&PARTNERS[v.p]?.debt){v.pay='100';msg='ИИ: у покупателя долг '+money(PARTNERS[v.p].debt)+' – поставил предоплату 100%'}
+  if(t.id==='claim'&&PARTNERS[v.p]?.debt){v.sum=String(PARTNERS[v.p].debt);msg='ИИ: сумма долга взята из карточки контрагента'}
+  if(t.id==='appeal'){v.date=fdf(-1);msg='ИИ: дата и суть взяты из обращения в почте'}
+  render();toast(msg)},
+ tplgo:()=>{const t=TPL.find(x=>x.id===UI.tpl);const v=UI.tv[t.id];const title=t.id==='ord'?v.topic:t.id==='appeal'?'Ответ на обращение '+v.who:t.id==='poa'?'Доверенность – '+v.who:t.n+(v.p?' – '+PARTNERS[v.p].n:'');
+  const d=newDoc({tpl:t.r,type:t.t,title,p:v.p||null,sum:Number(v.sum)||0,files:[t.n.replace(/[()«»]/g,'').replace(/\s+/g,'_').slice(0,40)+'_v1.docx'],body:tplBody(t,v).replace(/<\/?mark>/g,'')});render();openDoc(d.id);toast(curStep(d)?'Сохранено на Диск, ушло: '+U(curStep(d).u).s:'Сохранено и подписано')},
+ set:t=>{UI.set=t.dataset.k;render()},
+ stor:t=>{S.storage=t.dataset.k;save();render();toast('Хранилище выбрано (демо): папки создадутся автоматически')},
+ tog:t=>{S.toggles[t.dataset.k]=t.checked;save()},
+ toastx:t=>toast(t.dataset.t),
+ tourx:()=>{S.tour=false;save();render()},
+ aiprov:t=>{const p=PROV.find(x=>x[0]===t.dataset.k);const m=p[3];Object.assign(S.aicfg,{prov:p[0],top:m[0],main:m[1]||m[0],fast:m[m.length-1]});save();render();toast('Выбрано: '+p[1]+'. В рабочей версии nestudio переключит модель на сервере.')},
+ aitog:t=>{S.aicfg[t.dataset.k]=t.checked;save()},
+ ai:()=>{const a=$('#ai');a.classList.toggle('open');if(a.classList.contains('open')){if(!UI.ai.length)UI.ai.push({t:`Здравствуйте${U(me()).g?', '+U(me()).g:''}. Я прочитал почту и реестр. Спросите о сроках, рисках или согласованиях.`});aiRender();setTimeout(()=>$('#aiQ').focus(),200)}},
+ ask:t=>ask(t.dataset.q)
+};
+document.addEventListener('click',e=>{
+ const p=$('#pop');if(!p.hidden&&!e.target.closest('#pop')&&!e.target.closest('[data-act="me"]'))p.hidden=true;
+ if(e.target.id==='modal'){closeDoc();return}
+ const t=e.target.closest('[data-act]');if(!t)return;
+ if(t.tagName==='INPUT'&&t.type!=='checkbox')return;
+ const a=t.dataset.act;if(!A[a])return;
+ if(t.tagName==='A'&&a!=='closenav')e.preventDefault();
+ A[a](t,e);
+});
+document.addEventListener('input',e=>{
+ const el=e.target;
+ if(el.closest('#tplForm')&&el.dataset.k){UI.tv[UI.tpl][el.dataset.k]=el.value;const t=TPL.find(x=>x.id===UI.tpl);$('#paper').innerHTML=tplBody(t,UI.tv[UI.tpl])}
+ if(el.id==='cpick'){S.theme.c=el.value;applyTheme();save()}
+ if(el.id==='tnInp'){S.theme.name=el.value||'Предприятие';applyTheme();save()}
+});
+document.addEventListener('change',e=>{if(e.target.id==='cpick')render();if(e.target.dataset&&e.target.dataset.aim){S.aicfg[e.target.dataset.aim]=e.target.value;save();toast('Модель для задачи сохранена')}});
+document.addEventListener('submit',e=>{e.preventDefault();const f=e.target;
+ if(f.id==='sForm'){UI.q=$('#q').value;if(UI.q.trim())go('found')}
+ if(f.id==='aiForm'){const q=$('#aiQ').value.trim();if(q){$('#aiQ').value='';ask(q)}}
+ if(f.id==='cmForm'){const v=$('#cmInp').value.trim();if(!v)return;const d=S.docs.find(x=>x.id===UI.doc);d.cm.push({u:me(),t:v,at:0});save();refreshDoc();toast('Комментарий виден всем участникам маршрута')}
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('#modal').hidden){closeDoc();return}$('#ai').classList.remove('open');$('#pop').hidden=true}});
+addEventListener('hashchange',()=>{closeDoc();render();$('#main').scrollTop=0});
+
+$('#whoList').innerHTML=Object.entries(USERS).filter(([id])=>id!=='kan').map(([id,u])=>`<button data-act="login" data-u="${id}"><span class="av">${u.i}</span><span><b style="font-weight:600;font-size:14px">${esc(u.s)}</b><br><small class="mut">${esc(u.r)}</small></span></button>`).join('');
+applyTheme();render();
+addEventListener('load',()=>setTimeout(()=>{try{const t=document.createElement('span');t.className='ms';t.style.cssText='position:absolute;visibility:hidden;width:auto;overflow:visible';t.textContent='inbox';document.body.appendChild(t);if(t.offsetWidth>32)document.body.classList.add('noico');t.remove()}catch(e){}},2500));
+}
+</script>
+</body>
+</html>
