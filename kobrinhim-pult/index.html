@@ -329,6 +329,10 @@ main{overflow:auto;padding:8px 20px 40px 4px}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 .mdl{display:block;margin-top:8px;font-size:12px;opacity:.65;white-space:normal}
 .livebox{display:grid;gap:12px}
+.lbar{height:8px;border-radius:8px;background:color-mix(in srgb,currentColor 12%,transparent);overflow:hidden;margin:8px 0 4px}.lbar i{display:block;height:100%;background:var(--accent);border-radius:8px}
+.memx{display:grid;gap:6px;margin:10px 0}.memx div{padding:10px 12px;border-radius:10px;background:color-mix(in srgb,currentColor 6%,transparent);font-size:14px}
+#memRules{width:100%;font:inherit;font-size:16px;padding:12px;border-radius:12px;border:1px solid color-mix(in srgb,currentColor 20%,transparent);background:transparent;color:inherit;min-height:110px}
+.bwarn{margin:8px 12px;padding:10px 12px;border-radius:10px;background:color-mix(in srgb,#d97706 16%,transparent);font-size:14px}
 .lres{white-space:pre-wrap;margin-top:12px;padding:14px;border-radius:12px;background:color-mix(in srgb,var(--accent) 7%,transparent);font-size:15px;line-height:1.55}
 #sandT{width:100%;font:inherit;font-size:16px;padding:12px;border-radius:12px;border:1px solid color-mix(in srgb,currentColor 20%,transparent);background:transparent;color:inherit}
 </style>
@@ -573,6 +577,10 @@ const LIVE=[['google/gemini-3.8-flash','Gemini 3.8 Flash','быстрая, не�
 function LIVEDEF(){return{on:true,fast:'google/gemini-3.8-flash',main:'openai/gpt-6.2-sol',top:'openai/gpt-6.3-astra'}}
 const lname=id=>(LIVE.find(x=>x[0]===id)||[0,id])[1];
 const liveOn=()=>!!(S.aicfg.live&&S.aicfg.live.on);
+const BUDGET_MSG='Бюджет демо-ИИ исчерпан. nestudio уже получила уведомление и пополнит его в течение рабочего дня. Пока работают заготовленные ответы демо.';
+function memSys(){const M=S.mem||{rules:'',ex:[]};return (M.rules.trim()?'\n\nПравила юрисконсульта – соблюдай всегда:\n'+M.rules.trim():'')+(M.ex.length?'\n\nОбразцы писем, которые юрисконсульт исправил и утвердил. Повторяй их стиль, обороты и подпись:\n'+M.ex.map((e,i)=>'Образец '+(i+1)+' («'+e.s+'»):\n'+e.t).join('\n\n'):'')}
+async function loadBal(){const el=$('#lbal');if(!el)return;try{const d=await (await fetch(API+'/health')).json();UI.bal=d.balance;el.innerHTML=balHtml()}catch(e){el.textContent='Не удалось узнать запас бюджета'}}
+function balHtml(){const b=UI.bal;if(!b||b.pct==null)return '<span class="sm mut">Запас бюджета демо: без ограничения</span>';return `<span class="sm">Запас бюджета демо-ИИ: ${b.pct} %</span><div class="lbar"><i style="width:${b.pct}%"></i></div><span class="sm mut">${b.pct<=10?'Бюджет почти закончился – nestudio уже знает и пополнит его.':'Когда запас подойдёт к концу, nestudio получит уведомление и пополнит его.'}</span>`}
 const SYS='Ты – ИИ-помощник юрисконсульта КУП «Кобринхимсервис» (Республика Беларусь, г. Кобрин) в системе документооборота «Пульт» от nestudio. Отвечай по-русски, кратко и по делу, деловым языком. Пиши простым текстом без Markdown: без звёздочек, решёток и таблиц; списки – строками с «•». Тире – только короткое «–». Опирайся на законодательство Республики Беларусь; ссылаясь на норму, называй акт и статью и советуй сверить актуальную редакцию на pravo.by. Не выдумывай факты: если данных не хватает, так и скажи. Решение и подпись всегда за сотрудником.';
 const EFF={fast:'low',main:'low',top:'medium'};
 const LP={
@@ -581,8 +589,8 @@ const LP={
  draft:['main','Напиши ответное письмо от имени КУП «Кобринхимсервис»: официально-деловой стиль Республики Беларусь, без шапки с реквизитами, с обращением, по существу, в конце – «Директор ____________». Защищай интересы предприятия, но без грубости.',2500]};
 function clean(t){return String(t||'').replace(/\*\*(.+?)\*\*/g,'$1').replace(/^#{1,6}\s*/gm,'').replace(/^\s*[-*]\s+/gm,'• ').replace(/\u2014/g,'–').trim()}
 async function llm(task,msgs,max){const model=(S.aicfg.live&&S.aicfg.live[task])||LIVEDEF()[task];const ctl=new AbortController();const tm=setTimeout(()=>ctl.abort(),150000);
- try{const r=await fetch(API+'/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model,messages:[{role:'system',content:SYS},...msgs],max_tokens:max||1500,effort:EFF[task]||'low'}),signal:ctl.signal});
-  const d=await r.json().catch(()=>({}));if(!r.ok||d.error)throw new Error(d.error||('ошибка '+r.status));
+ try{const r=await fetch(API+'/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model,messages:[{role:'system',content:SYS+memSys()},...msgs],max_tokens:max||1500,effort:EFF[task]||'low'}),signal:ctl.signal});
+  const d=await r.json().catch(()=>({}));if(d.code==='budget'){UI.budget=true;aiRender&&$('#msgs')&&aiRender();throw new Error(BUDGET_MSG)}if(!r.ok||d.error)throw new Error(d.error||('ошибка '+r.status));if(d.balance)UI.bal=d.balance;UI.budget=false;
   return {t:clean(d.text)||'Модель вернула пустой ответ',m:(d.name||lname(model))+' · '+((d.ms||0)/1000).toFixed(1)+' с'}}
  catch(e){throw new Error(e.name==='AbortError'?'модель не ответила за 2,5 минуты':e.message==='Failed to fetch'?'нет связи с сервером ИИ':e.message)}
  finally{clearTimeout(tm)}}
@@ -597,14 +605,20 @@ function liveSet(){const L=S.aicfg.live;
  return `<div class="aicard" style="margin-bottom:16px"><div class="hd">${ic('bolt','fill')}Живой ИИ в демо</div><p class="sm">Помощник, разбор писем и черновики работают на настоящих моделях через сервер nestudio (OpenRouter). Ключ хранится на сервере и в браузер не попадает. В демо не вставляйте реальные персональные данные и документы «Для служебного пользования».</p>
  <label class="tog"><input type="checkbox" data-act="liveon" ${L.on?'checked':''}><span>Использовать живой ИИ<br><small class="mut">Если выключить – заготовленные ответы демо</small></span></label>
  ${AITASK.map(([k,n,d])=>`<div class="tog" style="cursor:default"><span style="flex:1">${n}<br><small class="mut">${d}</small></span><select data-lm="${k}" style="max-width:280px">${LIVE.map(([id,nm,s])=>`<option value="${id}" ${L[k]===id?'selected':''}>${nm} – ${s}</option>`).join('')}</select></div>`).join('')}
+ <p class="sm" style="margin:12px 0 0">${ic('lock')} Модели не обучаются на ваших данных: запросы уходят только к поставщикам, которые не хранят их и не используют для обучения.</p>
+ <div id="lbal" style="margin-top:12px">${balHtml()}</div>
  <div class="row wrap" style="margin-top:12px"><button class="btn" data-act="livetest">${ic('network_check')}Проверить подключение</button><span class="sm mut" id="ltest"></span></div></div>
  <div class="aicard" style="margin-bottom:22px"><div class="hd">${ic('science')}Попробуйте на своём тексте</div><p class="sm">Вставьте письмо, пункт договора или обращение – без персональных данных – и выберите действие.</p>
  <textarea id="sandT" style="min-height:160px">${esc(UI.sand||'')}</textarea>
  <div class="row wrap" style="margin-top:10px">${[['sum','Разобрать'],['risk','Найти риски'],['draft','Подготовить ответ']].map(([k,n])=>`<button class="btn sm ${k==='sum'?'pri':''}" data-act="sandgo" data-k="${k}">${n}</button>`).join('')}</div><div id="sandR">${UI.sres?`<div class="lres">${esc(UI.sres.t)}<small class="mdl">${esc(UI.sres.m)}</small></div>`:''}</div></div>
- <h3 style="margin:0 0 10px">Рабочая версия: где будет работать ИИ</h3>`}
+ <div class="aicard" style="margin-bottom:22px"><div class="hd">${ic('psychology')}Память Пульта – как он учится</div><p class="sm">Пульт запоминает, как вы правите черновики, и пишет следующие ответы в вашем стиле. Ещё можно задать правила, которые ИИ соблюдает всегда. Всё это хранится в этом браузере и подставляется в запрос к модели.</p>
+ <label class="f" style="margin-top:10px">Правила для ИИ<textarea id="memRules" placeholder="Например: ссылаться на пункты договора; срок ответа на претензию – 30 дней; подпись – директор; тон – вежливый, но твёрдый">${esc(S.mem.rules)}</textarea></label>
+ <div class="memx">${S.mem.ex.length?S.mem.ex.map(e=>`<div>${ic('history_edu')} Запомнен стиль ответа: «${esc(e.s)}»</div>`).join(''):'<div class="mut">Пока нет запомненных правок. Исправьте черновик ответа ИИ и отправьте его на согласование – Пульт запомнит ваш вариант.</div>'}</div>
+ ${S.mem.ex.length||S.mem.rules?'<button class="btn sm ghost" data-act="memx">Забыть всё</button>':''}</div>
+ <h3 style="margin:0 0 10px">Рабочая версия: где будет работать ИИ</h3>${setTimeout(loadBal,0)&&''}`}
 function save(){try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}}
-S=load();if(!S.aicfg.live)S.aicfg.live=LIVEDEF();
-const UI={mail:null,box:'all',folder:'in',draft:null,docf:'all',appr:'me',tpl:'mr',tv:{},set:'brand',q:'',ai:[],part:null,doc:null,live:{},dtext:{},busy:null,sand:'',sres:null};
+S=load();if(!S.aicfg.live)S.aicfg.live=LIVEDEF();if(!S.mem)S.mem={rules:'',ex:[]};
+const UI={mail:null,box:'all',folder:'in',draft:null,docf:'all',appr:'me',tpl:'mr',tv:{},set:'brand',q:'',ai:[],part:null,doc:null,live:{},dtext:{},busy:null,sand:'',sres:null,bal:null,budget:false};
 
 /* theme */
 function onColor(hex){const h=hex.replace('#','');const [r,g,b]=[0,2,4].map(i=>parseInt(h.substr(i,2),16)/255).map(c=>c<=.03928?c/12.92:((c+.055)/1.055)**2.4);return (.2126*r+.7152*g+.0722*b)>.45?'#111111':'#ffffff'}
@@ -869,7 +883,7 @@ function aiAnswer(q){
  if(/заречье|суд|долг/.test(l))return `СПК «Заречье»: долг 12 460 BYN. Претензия ПР-9 отправлена ${fd(-48)}, ответа не было. Иск принят, суд просит подлинники договора, актов и претензии – подготовить до ${fd(14)}.\nДоговор поставки 7-Р/2027 с ними отклонён бухгалтерией – только предоплата.`;
  return 'В рабочей версии отвечаю по всем документам и письмам предприятия на Диске. В демо понимаю вопросы о срочном, рисках договора поставки, претензии, суде с «Заречьем», истекающих договорах и согласованиях.';
 }
-function aiRender(){$('#msgs').innerHTML=UI.ai.map(m=>`<div class="msg ${m.u?'u':'b'}">${esc(m.t)}${m.m?`<small class="mdl">${esc(m.m)}</small>`:''}</div>`).join('');$('#msgs').scrollTop=1e6;
+function aiRender(){$('#msgs').innerHTML=(UI.budget?`<div class="bwarn">${esc(BUDGET_MSG)}</div>`:UI.bal&&UI.bal.pct!=null&&UI.bal.pct<=10?'<div class="bwarn">Бюджет демо-ИИ почти закончился – nestudio уже знает и пополнит его.</div>':'')+UI.ai.map(m=>`<div class="msg ${m.u?'u':'b'}">${esc(m.t)}${m.m?`<small class="mdl">${esc(m.m)}</small>`:''}</div>`).join('');$('#msgs').scrollTop=1e6;
  $('#sugg').innerHTML=['Что горит сегодня?','Проверь договор поставки','Ответ на претензию','Что истекает скоро?','Кто задерживает согласование?'].map(s=>`<button data-act="ask" data-q="${s}">${s}</button>`).join('')}
 function ask(q){UI.ai.push({u:1,t:q});const slot={t:'…'};UI.ai.push(slot);aiRender();
  if(!liveOn()){setTimeout(()=>{slot.t=aiAnswer(q);aiRender()},450);return}
@@ -909,7 +923,7 @@ const A={
  draft:t=>{UI.draft=t.dataset.id;render();setTimeout(()=>$('#draftText')?.focus(),50)},
  draftx:()=>{UI.draft=null;render()},
  copy:async()=>{try{await navigator.clipboard.writeText($('#draftText').value);toast('Текст скопирован')}catch(e){toast('Не удалось скопировать – выделите текст вручную')}},
- draftsend:t=>{const m=S.mails.find(x=>x.id===t.dataset.id);const txt=$('#draftText').value;const mk=m.ai.mk||{tpl:'prikaz',type:'Исходящее письмо',title:'Ответ: '+m.sub,p:m.p,sum:0};
+ draftsend:t=>{const m=S.mails.find(x=>x.id===t.dataset.id);const txt=$('#draftText').value;if(liveOn()&&txt.trim()&&txt.trim()!==String(UI.dtext[m.id]??m.ai.draft??'').trim()){S.mem.ex.unshift({s:m.sub,t:txt.slice(0,2500),at:Date.now()});S.mem.ex=S.mem.ex.slice(0,3);setTimeout(()=>toast('Пульт запомнил вашу правку – следующие ответы будут в вашем стиле'),2200)}const mk=m.ai.mk||{tpl:'prikaz',type:'Исходящее письмо',title:'Ответ: '+m.sub,p:m.p,sum:0};
   const body=`<div class="rr"><span>Исх. от ${fdf(0)}</span><span>${esc(m.fn)}</span></div>`+txt.split(/\n\s*\n/).map(x=>`<p>${esc(x).replace(/\n/g,'<br>')}</p>`).join('');
   const d=newDoc({...mk,files:[mk.title.replace(/[«»"№]/g,'').trim().replace(/\s+/g,'_').slice(0,48)+'_v1.docx'],body,due:m.ai.dl});m.done=true;m.doc=d.id;UI.draft=null;save();render();openDoc(d.id);toast('Ответ отправлен по маршруту: '+U(curStep(d)?.u).s)},
  mk:t=>{const m=S.mails.find(x=>x.id===t.dataset.id);const mk=m.ai.mk;const ai=mk.tpl==='dog'?m.ai.risks.concat(['Рекомендация: протокол разногласий – неустойка 0,1% для обеих сторон, предоплата 30%, споры в экономическом суде Брестской области.']):null;
@@ -944,8 +958,9 @@ const A={
  aitog:t=>{S.aicfg[t.dataset.k]=t.checked;save()},
  ai:()=>{const a=$('#ai');a.classList.toggle('open');if(a.classList.contains('open')){if(!UI.ai.length)UI.ai.push({t:`Здравствуйте${U(me()).g?', '+U(me()).g:''}. Я прочитал почту и реестр. Спросите о сроках, рисках или согласованиях.`});aiRender();setTimeout(()=>$('#aiQ').focus(),200)}},
  ask:t=>ask(t.dataset.q),
+ memx:()=>{S.mem={rules:'',ex:[]};save();render();toast('Память Пульта очищена')},
  liveon:t=>{S.aicfg.live.on=t.checked;save();render();toast(t.checked?'Живой ИИ включён':'Включены заготовленные ответы демо')},
- livetest:async()=>{const el=$('#ltest');el.textContent='Проверяю…';try{const r=await llm('fast',[{role:'user',content:'Ответь одним коротким предложением: ты на связи?'}],300);el.textContent='Работает: '+r.m}catch(e){el.textContent='Нет подключения: '+e.message}},
+ livetest:async()=>{const el=$('#ltest');el.textContent='Проверяю…';try{const r=await llm('fast',[{role:'user',content:'Ответь одним коротким предложением: ты на связи?'}],300);el.textContent='Работает: '+r.m;const b=$('#lbal');if(b)b.innerHTML=balHtml()}catch(e){el.textContent='Нет подключения: '+e.message}},
  livemail:async t=>{if(UI.busy)return;const m=S.mails.find(x=>x.id===t.dataset.id),k=t.dataset.k,p=LP[k];UI.busy=1;const old=t.innerHTML;t.disabled=true;t.textContent=p[0]==='top'?'Сильная модель думает, до минуты…':'ИИ работает…';
   const letter=`Письмо от: ${m.fn}\nТема: ${m.sub}\nДата: ${m.at===0?'сегодня':fdf(m.at)}\nВложения: ${m.att.join(', ')||'нет'}\n\n${m.body}`;
   try{const r=await llm(p[0],[{role:'user',content:p[1]+'\n\n'+letter}],p[2]);
@@ -968,6 +983,7 @@ document.addEventListener('input',e=>{
  const el=e.target;
  if(el.closest('#tplForm')&&el.dataset.k){UI.tv[UI.tpl][el.dataset.k]=el.value;const t=TPL.find(x=>x.id===UI.tpl);$('#paper').innerHTML=tplBody(t,UI.tv[UI.tpl])}
  if(el.id==='cpick'){S.theme.c=el.value;applyTheme();save()}
+ if(el.id==='memRules'){S.mem.rules=el.value;save()}
  if(el.id==='tnInp'){S.theme.name=el.value||'Предприятие';applyTheme();save()}
 });
 document.addEventListener('change',e=>{if(e.target.dataset&&e.target.dataset.lm){S.aicfg.live[e.target.dataset.lm]=e.target.value;save();toast('Модель: '+lname(e.target.value))}if(e.target.id==='cpick')render();if(e.target.dataset&&e.target.dataset.aim){S.aicfg[e.target.dataset.aim]=e.target.value;save();toast('Модель для задачи сохранена')}});
