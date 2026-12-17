@@ -334,7 +334,39 @@ main{overflow:auto;padding:8px 20px 40px 4px}
 #memRules{width:100%;font:inherit;font-size:16px;padding:12px;border-radius:12px;border:1px solid color-mix(in srgb,currentColor 20%,transparent);background:transparent;color:inherit;min-height:110px}
 .bwarn{margin:8px 12px;padding:10px 12px;border-radius:10px;background:color-mix(in srgb,#d97706 16%,transparent);font-size:14px}
 .lres{white-space:pre-wrap;margin-top:12px;padding:14px;border-radius:12px;background:color-mix(in srgb,var(--accent) 7%,transparent);font-size:15px;line-height:1.55}
-#sandT{width:100%;font:inherit;font-size:16px;padding:12px;border-radius:12px;border:1px solid color-mix(in srgb,currentColor 20%,transparent);background:transparent;color:inherit}
+#sandT,#pasteT{width:100%;font:inherit;font-size:16px;padding:12px;border-radius:12px;border:1px solid color-mix(in srgb,currentColor 20%,transparent);background:transparent;color:inherit}
+/* v7: simpler */
+.sidelinks{margin-top:auto;padding-top:12px;border-top:1px solid var(--line)}
+.sidelinks .nav{height:34px;font-size:13px;font-weight:400;color:var(--mut)}
+.sidelinks .nav.on{color:var(--acc-ink);font-weight:600}
+.sidefoot{margin-top:0}
+.next{display:grid;gap:6px;background:color-mix(in srgb,var(--on-acc) 12%,transparent);border-radius:14px;padding:14px 16px}
+.next small{opacity:.8;font-size:13px}
+.next b{font-size:18px;font-weight:600;line-height:1.35}
+.steps3{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.steps3 .sp3{display:inline-flex;align-items:center;gap:6px;font-size:13px;padding:5px 12px 5px 8px;border-radius:999px;border:1px solid var(--line);color:var(--mut)}
+.steps3 .sp3.on{border-color:var(--accent);color:var(--acc-ink);font-weight:600}
+.steps3 .sp3.ok{color:var(--acc-ink)}
+.steps3 .sp3 .ms{font-size:18px}
+.tourl{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:10px}
+.tourl p{flex:1;min-width:220px}
+@media(max-width:600px){.steps3{gap:6px}.steps3 .sp3:not(.on){padding:5px;font-size:0;gap:0}.steps3 .sp3:not(.on) .ms{font-size:18px}.tourl{margin-top:8px}.tourl p{font-size:14px}}
+.ailine{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px}
+.ailine span{white-space:nowrap}
+.ailine .k{color:var(--mut)}
+.more{display:flex;flex-wrap:wrap;gap:8px;padding-top:10px;border-top:1px dashed var(--line)}
+.mflt{display:flex;gap:8px;align-items:center;padding:4px 12px 10px;flex-wrap:wrap}
+.mflt select{width:auto;min-height:34px;padding:4px 10px;font-size:13px;border-radius:999px}
+.sign{display:grid;gap:12px}
+.signrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;padding:16px;border:1px solid var(--line);border-radius:14px;background:var(--surf)}
+.signrow .t{font-weight:600;font-size:16px}
+.signrow .acts{display:flex;gap:8px;flex-wrap:wrap}
+.signrow .note{margin-top:6px;font-size:13px;padding:8px 10px;border-radius:10px;background:var(--soft2)}
+.paste{display:grid;gap:8px;padding:0 16px 10px}
+.paste .row{gap:6px}
+details.adm{margin-top:18px;border-top:1px solid var(--line);padding-top:14px}
+details.adm summary{cursor:pointer;font-weight:600;color:var(--mut);padding:6px 0}
+@media(max-width:600px){.signrow{grid-template-columns:minmax(0,1fr)}.signrow .acts .btn{flex:1}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -392,14 +424,12 @@ main{overflow:auto;padding:8px 20px 40px 4px}
   <span class="sp"></span>
   <span class="demo">Демо-данные</span>
   <button class="ibtn" data-act="go" data-v="deadlines" aria-label="Сроки" title="Сроки"><span class="ms">notifications</span><span class="badge" id="bell"></span></button>
-  <button class="ibtn" data-act="go" data-v="setup" aria-label="Настройки" title="Настройки"><span class="ms">settings</span></button>
   <button class="ibtn" data-act="me" aria-label="Профиль"><span class="av" id="meAv">ЕА</span></button>
  </header>
  <nav class="side" id="side">
-  <button class="create" data-act="go" data-v="templates"><span class="ms">add</span>Создать документ</button>
+  <button class="create" data-act="go" data-v="templates"><span class="ms">add</span>Создать</button>
   <div id="navList"></div>
-  <div class="sideh">Предприятие</div>
-  <div id="navList2"></div>
+  <div class="sidelinks" id="navList2"></div>
   <div class="sidefoot"><svg><use href="#ns"/></svg>Разработка – nestudio</div>
  </nav>
  <main id="main"></main>
@@ -573,14 +603,14 @@ function load(){
 }
 /* live AI (OpenRouter via nestudio proxy) */
 const API='https://pult-ai.nestudiowork.workers.dev';
-const LIVE=[['google/gemini-3.8-flash','Gemini 3.8 Flash','быстрая, недорогая'],['openai/gpt-6.2-sol','GPT-6.2 Sol','основная'],['openai/gpt-6.3-astra','GPT-6.3 Astra','самая сильная'],['google/gemini-4-neon','Gemini 4 Neon','сильная'],['qwen/qwen3.8-max-0902','Qwen3.8 Max','открытая, можно на свой сервер'],['deepseek/deepseek-v4-pro-0813','DeepSeek V4 Pro','открытая, можно на свой сервер']];
-function LIVEDEF(){return{on:true,fast:'google/gemini-3.8-flash',main:'openai/gpt-6.2-sol',top:'openai/gpt-6.3-astra'}}
+const LIVE=[['google/gemini-3.8-flash','Gemini 3.8 Flash','быстрая, недорогая'],['openai/gpt-6.2-sol','GPT-6.2 Sol','основная, около 20 с на договор'],['openai/gpt-6.3-astra','GPT-6.3 Astra','самая сильная, медленнее и дороже'],['google/gemini-4-neon','Gemini 4 Neon','сильная'],['qwen/qwen3.8-max-0902','Qwen3.8 Max','открытая, можно на свой сервер'],['deepseek/deepseek-v4-pro-0813','DeepSeek V4 Pro','открытая, можно на свой сервер']];
+function LIVEDEF(){return{on:true,fast:'google/gemini-3.8-flash',main:'openai/gpt-6.2-sol',top:'openai/gpt-6.2-sol'}}
 const lname=id=>(LIVE.find(x=>x[0]===id)||[0,id])[1];
 const liveOn=()=>!!(S.aicfg.live&&S.aicfg.live.on);
 const BUDGET_MSG='Бюджет демо-ИИ исчерпан. nestudio уже получила уведомление и пополнит его в течение рабочего дня. Пока работают заготовленные ответы демо.';
 function memSys(){const M=S.mem||{rules:'',ex:[]};return (M.rules.trim()?'\n\nПравила юрисконсульта – соблюдай всегда:\n'+M.rules.trim():'')+(M.ex.length?'\n\nОбразцы писем, которые юрисконсульт исправил и утвердил. Повторяй их стиль, обороты и подпись:\n'+M.ex.map((e,i)=>'Образец '+(i+1)+' («'+e.s+'»):\n'+e.t).join('\n\n'):'')}
 async function loadBal(){const el=$('#lbal');if(!el)return;try{const d=await (await fetch(API+'/health')).json();UI.bal=d.balance;el.innerHTML=balHtml()}catch(e){el.textContent='Не удалось узнать запас бюджета'}}
-function balHtml(){const b=UI.bal;if(!b||b.pct==null)return '<span class="sm mut">Запас бюджета демо: без ограничения</span>';return `<span class="sm">Запас бюджета демо-ИИ: ${b.pct} %</span><div class="lbar"><i style="width:${b.pct}%"></i></div><span class="sm mut">${b.pct<=10?'Бюджет почти закончился – nestudio уже знает и пополнит его.':'Когда запас подойдёт к концу, nestudio получит уведомление и пополнит его.'}</span>`}
+function balHtml(){const b=UI.bal;if(!b)return '<span class="sm mut">Проверяю запас бюджета…</span>';if(b.pct==null)return '<span class="sm mut">Запас бюджета демо: без ограничения</span>';return `<span class="sm">Запас бюджета демо-ИИ: ${b.pct} %</span><div class="lbar"><i style="width:${b.pct}%"></i></div><span class="sm mut">${b.pct<=10?'Бюджет почти закончился – nestudio уже знает и пополнит его.':'Когда запас подойдёт к концу, nestudio получит уведомление и пополнит его.'}</span>`}
 const SYS='Ты – ИИ-помощник юрисконсульта КУП «Кобринхимсервис» (Республика Беларусь, г. Кобрин) в системе документооборота «Пульт» от nestudio. Отвечай по-русски, кратко и по делу, деловым языком. Пиши простым текстом без Markdown: без звёздочек, решёток и таблиц; списки – строками с «•». Тире – только короткое «–». Опирайся на законодательство Республики Беларусь; ссылаясь на норму, называй акт и статью и советуй сверить актуальную редакцию на pravo.by. Не выдумывай факты: если данных не хватает, так и скажи. Решение и подпись всегда за сотрудником.';
 const EFF={fast:'low',main:'low',top:'medium'};
 const LP={
@@ -601,24 +631,11 @@ function ctx(){
  return `Сегодня ${fdf(0)}. Пользователь: ${U(me()).s}, ${U(me()).r}.\n\nПОЧТА:\n${ms}\n\nДОКУМЕНТЫ:\n${ds}\n\nДОЛГИ КОНТРАГЕНТОВ:\n${pt||'нет'}`}
 function liveBox(m){if(!liveOn())return '';const r=UI.live[m.id];const dog=/договор/i.test(m.ai.type+' '+m.sub);
  return `<div class="card livebox"><div class="row wrap"><span class="chip proc">${ic('bolt')}ИИ онлайн</span><button class="btn sm" data-act="livemail" data-id="${m.id}" data-k="sum">${ic('auto_awesome')}Разобрать заново</button>${dog?`<button class="btn sm" data-act="livemail" data-id="${m.id}" data-k="risk">${ic('gavel')}Проверить риски</button>`:''}<button class="btn sm" data-act="livemail" data-id="${m.id}" data-k="draft">${ic('edit_note')}Написать ответ</button></div>${r?`<div class="lres">${esc(r.t)}<small class="mdl">${esc(r.m)}</small></div>`:''}</div>`}
-function liveSet(){const L=S.aicfg.live;
- return `<div class="aicard" style="margin-bottom:16px"><div class="hd">${ic('bolt','fill')}Живой ИИ в демо</div><p class="sm">Помощник, разбор писем и черновики работают на настоящих моделях через сервер nestudio (OpenRouter). Ключ хранится на сервере и в браузер не попадает. В демо не вставляйте реальные персональные данные и документы «Для служебного пользования».</p>
- <label class="tog"><input type="checkbox" data-act="liveon" ${L.on?'checked':''}><span>Использовать живой ИИ<br><small class="mut">Если выключить – заготовленные ответы демо</small></span></label>
- ${AITASK.map(([k,n,d])=>`<div class="tog" style="cursor:default"><span style="flex:1">${n}<br><small class="mut">${d}</small></span><select data-lm="${k}" style="max-width:280px">${LIVE.map(([id,nm,s])=>`<option value="${id}" ${L[k]===id?'selected':''}>${nm} – ${s}</option>`).join('')}</select></div>`).join('')}
- <p class="sm" style="margin:12px 0 0">${ic('lock')} Модели не обучаются на ваших данных: запросы уходят только к поставщикам, которые не хранят их и не используют для обучения.</p>
- <div id="lbal" style="margin-top:12px">${balHtml()}</div>
- <div class="row wrap" style="margin-top:12px"><button class="btn" data-act="livetest">${ic('network_check')}Проверить подключение</button><span class="sm mut" id="ltest"></span></div></div>
- <div class="aicard" style="margin-bottom:22px"><div class="hd">${ic('science')}Попробуйте на своём тексте</div><p class="sm">Вставьте письмо, пункт договора или обращение – без персональных данных – и выберите действие.</p>
- <textarea id="sandT" style="min-height:160px">${esc(UI.sand||'')}</textarea>
- <div class="row wrap" style="margin-top:10px">${[['sum','Разобрать'],['risk','Найти риски'],['draft','Подготовить ответ']].map(([k,n])=>`<button class="btn sm ${k==='sum'?'pri':''}" data-act="sandgo" data-k="${k}">${n}</button>`).join('')}</div><div id="sandR">${UI.sres?`<div class="lres">${esc(UI.sres.t)}<small class="mdl">${esc(UI.sres.m)}</small></div>`:''}</div></div>
- <div class="aicard" style="margin-bottom:22px"><div class="hd">${ic('psychology')}Память Пульта – как он учится</div><p class="sm">Пульт запоминает, как вы правите черновики, и пишет следующие ответы в вашем стиле. Ещё можно задать правила, которые ИИ соблюдает всегда. Всё это хранится в этом браузере и подставляется в запрос к модели.</p>
- <label class="f" style="margin-top:10px">Правила для ИИ<textarea id="memRules" placeholder="Например: ссылаться на пункты договора; срок ответа на претензию – 30 дней; подпись – директор; тон – вежливый, но твёрдый">${esc(S.mem.rules)}</textarea></label>
- <div class="memx">${S.mem.ex.length?S.mem.ex.map(e=>`<div>${ic('history_edu')} Запомнен стиль ответа: «${esc(e.s)}»</div>`).join(''):'<div class="mut">Пока нет запомненных правок. Исправьте черновик ответа ИИ и отправьте его на согласование – Пульт запомнит ваш вариант.</div>'}</div>
- ${S.mem.ex.length||S.mem.rules?'<button class="btn sm ghost" data-act="memx">Забыть всё</button>':''}</div>
- <h3 style="margin:0 0 10px">Рабочая версия: где будет работать ИИ</h3>${setTimeout(loadBal,0)&&''}`}
+function liveSet(){return aiTab()}
 function save(){try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}}
-S=load();if(!S.aicfg.live)S.aicfg.live=LIVEDEF();if(!S.mem)S.mem={rules:'',ex:[]};
-const UI={mail:null,box:'all',folder:'in',draft:null,docf:'all',appr:'me',tpl:'mr',tv:{},set:'brand',q:'',ai:[],part:null,doc:null,live:{},dtext:{},busy:null,sand:'',sres:null,bal:null,budget:false};
+S=load();if(!S.aicfg.live)S.aicfg.live=LIVEDEF();if(!S.mem)S.mem={rules:'',ex:[]};if(!S.flags)S.flags={};
+if(!S.aicfg.live.v7){if(S.aicfg.live.top==='openai/gpt-6.3-astra')S.aicfg.live.top=LIVEDEF().top;S.aicfg.live.v7=1}
+const UI={mail:null,box:'all',folder:'in',draft:null,docf:'all',appr:'me',tpl:'mr',tv:{},set:'brand',q:'',ai:[],part:null,doc:null,live:{},dtext:{},busy:null,sand:'',sres:null,bal:null,budget:false,more:null,paste:false};
 
 /* theme */
 function onColor(hex){const h=hex.replace('#','');const [r,g,b]=[0,2,4].map(i=>parseInt(h.substr(i,2),16)/255).map(c=>c<=.03928?c/12.92:((c+.055)/1.055)**2.4);return (.2126*r+.7152*g+.0722*b)>.45?'#111111':'#ffffff'}
@@ -647,9 +664,10 @@ function deadlines(){
 function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove('on'),3400)}
 
 /* nav */
-const NAV=[['today','Сегодня','today'],['mail','Почта','inbox'],['approvals','Согласование','approval'],['docs','Документы','folder_open'],['deadlines','Сроки','event'],['templates','Шаблоны','post_add']];
-const NAV2=[['partners','Контрагенты','apartment'],['setup','Настройки','tune'],['about','О решении','info']];
-function navHtml(list,v){const cnt={mail:openMails().filter(m=>!m.read).length,approvals:forMe().length,deadlines:deadlines().filter(x=>x.o<=3).length};
+const NAV=[['today','Сегодня','today'],['mail','Почта','inbox'],['approvals','Согласование','approval'],['docs','Документы','folder_open']];
+const NAV2=[['setup','Настройки','tune'],['about','О решении','info']];
+const NAVOF={deadlines:'today',partners:'docs',templates:'docs',found:'docs'};
+function navHtml(list,v){const cnt={mail:openMails().filter(m=>!m.read).length,approvals:forMe().length};v=NAVOF[v]||v;
  return list.map(([k,n,i])=>`<a class="nav ${k===v?'on':''}" href="#${k}" data-act="closenav">${ic(i)}${n}${cnt[k]?`<span class="n">${cnt[k]}</span>`:''}</a>`).join('')}
 
 function refAttr(ref){const [k,id]=String(ref).split(':');return k==='doc'?`data-act="doc" data-id="${id}"`:k==='mail'?`data-act="go" data-v="mail" data-mail="${id}"`:''}
@@ -661,21 +679,27 @@ function apprRow(d){const s=curStep(d);const sign=s&&s.a==='Подпись';
 /* views */
 const V={};
 V.today=()=>{
- const u=U(me()),d=day(0),om=openMails(),hi=om.filter(m=>m.ai.pr==='high'),fm=forMe(),dl=deadlines(),wk=dl.filter(x=>x.o<=7),od=dl.filter(x=>x.o<0);
- const assigned=om.filter(m=>m.ai.who!==me()).length;
- const main=[...hi.map(m=>({i:'priority_high',r:1,t:m.sub,m:`${m.ai.type} · ${m.fn} · ответ ${rel(m.ai.dl)}`,a:`data-act="go" data-v="mail" data-mail="${m.id}"`})),...fm.slice(0,3).map(x=>({i:'approval',t:x.title,m:`Ждёт вашего решения: ${curStep(x).a.toLowerCase()} · ${x.type}`,a:`data-act="doc" data-id="${x.id}"`})),...od.map(x=>({i:'error',r:1,t:x.t,m:x.k+' · '+rel(x.o),a:refAttr(x.ref)}))];
- const wd=WD[d.getDay()];
- const tour=S.tour===false?'':`<section class="card tour"><h2>${ic('school')}Демо за 5 минут<button class="btn sm ghost" data-act="tourx">Скрыть</button></h2><ol>
-  <li>Откройте <a href="#mail" data-act="go" data-v="mail" data-mail="m1">претензию СПК «Луговое-Агро»</a>. ИИ уже разобрал её и подготовил ответ: нажмите «Черновик ответа», затем «На согласование и отправку».</li>
-  <li>Откройте <a href="#mail" data-act="go" data-v="mail" data-mail="m3">проект договора поставки</a>. ИИ нашёл три риска – создайте карточку договора, она уйдёт по маршруту.</li>
-  <li>Нажмите на кружок с инициалами справа вверху и выберите директора: документы ждут его подписи в разделе «Согласование».</li>
-  <li>В разделе <a href="#templates" data-act="go" data-v="templates">«Шаблоны»</a> соберите договор за минуту, в <a href="#setup" data-act="go" data-v="setup">«Настройках»</a> смените цвет и посмотрите, где хранятся файлы.</li>
-  <li>Спросите <a data-act="ai">помощника</a>: «Что горит сегодня?» Вернуть демо в исходное состояние – в меню профиля, «Сбросить демо-данные».</li></ol></section>`;
+ const u=U(me()),d=day(0),om=openMails(),hi=om.filter(m=>m.ai.pr==='high').sort((a,b)=>(a.ai.dl??99)-(b.ai.dl??99)),fm=forMe(),dl=deadlines(),wk=dl.filter(x=>x.o<=7),od=dl.filter(x=>x.o<0);
+ const wd=WD[d.getDay()],date=`${wd[0].toUpperCase()+wd.slice(1)}, ${d.getDate()} ${MNF[d.getMonth()]}`;
+ const tour=demoSteps();
+ if(me()==='dir'){
+  const urgent=hi.slice(0,3);
+  return `<div class="view">${tour}
+  <section class="card" style="background:var(--accent);color:var(--on-acc);padding:26px;display:grid;gap:14px"><p style="opacity:.85">${date}</p><h1>Добрый день${u.g?', '+esc(u.g):''}</h1>
+   <p style="font-size:17px">${fm.length?`На подпись и решение: <b>${fm.length}</b>. Юрист уже проверил каждый документ.`:'Все документы подписаны. Новые появятся здесь.'}</p></section>
+  ${fm.length?`<section class="sign">${fm.map(signRow).join('')}</section>`:''}
+  ${urgent.length?`<section class="card"><h2>${ic('priority_high')}Срочное на предприятии<span class="sp"></span><span class="sm mut" style="font-weight:400">ведёт юрист</span></h2><div class="list">${urgent.map(m=>`<div class="li" data-act="go" data-v="mail" data-mail="${m.id}"><span class="ico r">${ic('mail')}</span><div><div class="t">${esc(m.sub)}</div><div class="m">${esc(m.fn)} · ответ ${rel(m.ai.dl)} · ${esc(U(m.ai.who).s)}</div></div></div>`).join('')}</div></section>`:''}
+  </div>`}
+ const items=[...hi.map(m=>({i:'priority_high',r:1,t:m.ai.draft?'Ответить: '+m.sub:m.sub,m:`${m.fn} · ${m.ai.draft?'черновик ответа готов · ':''}ответ ${rel(m.ai.dl)}`,a:`data-act="go" data-v="mail" data-mail="${m.id}"`,b:m.ai.draft?'Открыть ответ':'Открыть письмо'})),
+  ...fm.slice(0,3).map(x=>({i:'approval',t:x.title,m:`Ждёт вашего решения · ${x.type}`,a:`data-act="doc" data-id="${x.id}"`,b:'Открыть документ'})),
+  ...od.map(x=>({i:'error',r:1,t:x.t,m:x.k+' · '+rel(x.o),a:refAttr(x.ref),b:'Открыть'}))];
+ const nx=items[0],rest=items.slice(1);
  return `<div class="view">${tour}
  <div class="hero">
-  <section class="card"><div><p class="mut">${wd[0].toUpperCase()+wd.slice(1)}, ${d.getDate()} ${MNF[d.getMonth()]}</p><h1 style="margin-top:6px">Добрый день${u.g?', '+esc(u.g):''}</h1></div>
-   <div><p style="margin-bottom:10px">ИИ разобрал почту двух ящиков. Писем в работе: ${om.length}.</p><div class="digest"><span>срочные: ${hi.length}</span><span>для коллег: ${assigned}</span><span>черновики ответов: ${om.filter(m=>m.ai.draft).length}</span></div></div>
-   <div class="row wrap"><button class="btn" style="background:var(--on-acc);color:var(--accent);border:0" data-act="go" data-v="mail">${ic('inbox')}Открыть почту</button><button class="btn ghost" style="color:inherit" data-act="ai">${ic('auto_awesome')}Спросить помощника</button></div>
+  <section class="card"><div><p class="mut">${date}</p><h1 style="margin-top:6px">Добрый день${u.g?', '+esc(u.g):''}</h1></div>
+   ${nx?`<div class="next"><small>Следующее дело</small><b>${esc(nx.t)}</b><small>${esc(nx.m)}</small></div>
+   <div class="row wrap"><button class="btn" style="background:var(--on-acc);color:var(--accent);border:0" ${nx.a}>${ic('arrow_forward')}${nx.b}</button><button class="btn ghost" style="color:inherit" data-act="ai">${ic('auto_awesome')}Спросить помощника</button></div>`
+   :`<p>Срочных дел нет. ИИ разобрал почту, писем в работе: ${om.length}.</p><div class="row wrap"><button class="btn" style="background:var(--on-acc);color:var(--accent);border:0" data-act="go" data-v="mail">${ic('inbox')}Открыть почту</button></div>`}
   </section>
   <div class="kpis">
    <button class="kpi" data-act="go" data-v="approvals"><b>${fm.length}</b><span>Ждут вашего решения<br><small class="mut">согласование и подпись</small></span></button>
@@ -684,34 +708,59 @@ V.today=()=>{
   </div>
  </div>
  <div class="grid2">
-  <section class="card"><h2>${ic('bolt')}Главное сегодня</h2><div class="list">${main.length?main.map(x=>`<div class="li" ${x.a}><span class="ico ${x.r?'r':''}">${ic(x.i)}</span><div><div class="t">${esc(x.t)}</div><div class="m">${esc(x.m)}</div></div></div>`).join(''):'<p class="empty">Срочного нет</p>'}</div></section>
-  <section class="card"><h2>${ic('event')}Ближайшие сроки<button class="btn sm ghost" data-act="go" data-v="deadlines">Все</button></h2><div class="list">${wk.slice(0,6).map(dlRow).join('')||'<p class="empty">На неделе сроков нет</p>'}</div></section>
+  <section class="card"><h2>${ic('bolt')}Дальше по списку</h2><div class="list">${rest.length?rest.map(x=>`<div class="li" ${x.a}><span class="ico ${x.r?'r':''}">${ic(x.i)}</span><div><div class="t">${esc(x.t)}</div><div class="m">${esc(x.m)}</div></div></div>`).join(''):'<p class="empty">Больше срочного нет</p>'}</div></section>
+  <section class="card"><h2>${ic('event')}Ближайшие сроки<button class="btn sm ghost" data-act="go" data-v="deadlines">Все сроки</button></h2><div class="list">${wk.slice(0,5).map(dlRow).join('')||'<p class="empty">На неделе сроков нет</p>'}</div></section>
  </div>
- <section class="card"><h2>${ic('approval')}Ждут вашего решения<button class="btn sm ghost" data-act="go" data-v="approvals">Согласование</button></h2><div class="list">${fm.map(apprRow).join('')||'<p class="empty">Всё согласовано. Новые документы появятся здесь.</p>'}</div></section>
  </div>`;
 };
-
+function signRow(d){const s=curStep(d),sign=s&&s.a==='Подпись',note=d.ai&&d.ai.length?d.ai[0]:(d.cm.length?d.cm[d.cm.length-1].t:'');
+ return `<div class="signrow"><div data-act="doc" data-id="${d.id}" style="cursor:pointer"><div class="t">${esc(d.title)}</div><div class="sm mut" style="margin-top:4px">${esc(d.type)}${d.no?' № '+esc(d.no):''}${d.p?' · '+esc(P(d.p).n):''}${d.sum?' · '+money(d.sum):''} · подготовил ${esc(U(d.owner).s)}</div>${note?`<div class="note">${ic('auto_awesome')} ${esc(note)}</div>`:''}</div>
+ <div class="acts"><button class="btn pri" data-act="dec" data-id="${d.id}" data-k="ok">${ic(sign?'draw':'check')}${sign?'Подписать':'Согласовать'}</button><button class="btn" data-act="dec" data-id="${d.id}" data-k="rej">${ic('undo')}Вернуть</button><button class="btn ghost" data-act="doc" data-id="${d.id}">Открыть</button></div></div>`}
+function demoSteps(){
+ if(S.tour===false)return '';
+ const F=S.flags||{},dir=me()==='dir';
+ const st=[
+  {n:'Ответьте на претензию',ok:!!S.mails.find(m=>m.id==='m1'&&m.done),p:dir?'Этот шаг делает юрист: ответ на претензию готовит ИИ, юрист правит и отправляет директору.':'ИИ уже разобрал претензию «Луговое-Агро» и подготовил ответ. Откройте его, поправьте и отправьте на согласование.',b:dir?`<button class="btn sm" data-act="sw" data-u="ev">Войти как юрист</button>`:`<button class="btn pri sm" data-act="go" data-v="mail" data-mail="m1">Открыть претензию</button>`},
+  {n:'Подпишите как директор',ok:!!F.signed,p:dir?'Документы ждут вашей подписи – они ниже. Нажмите «Подписать».':'Директор видит только то, что ждёт его подписи. Посмотрите его глазами и подпишите ответ в один клик.',b:dir?'':`<button class="btn pri sm" data-act="sw" data-u="dir">Войти как директор</button>`},
+  {n:'Спросите ИИ',ok:!!F.asked,p:'Спросите помощника «Что горит сегодня?» или вставьте свой текст – ответит настоящая модель.',b:`<button class="btn pri sm" data-act="ask1">Спросить «Что горит сегодня?»</button>`}];
+ const i=dir&&!st[1].ok&&forMe().length?1:st.findIndex(x=>!x.ok),c=st[i];
+ return `<section class="card tour"><div class="steps3"><b style="font-size:15px">${ic('school')} Демо: 3 шага</b>${st.map((x,j)=>`<span class="sp3 ${x.ok?'ok':j===i?'on':''}">${ic(x.ok?'check_circle':j===i?'radio_button_checked':'radio_button_unchecked')}${x.n}</span>`).join('')}<span class="sp"></span><button class="btn sm ghost" data-act="tourx">Скрыть</button></div>
+ <div class="tourl">${c?`<p>${c.p}</p>${c.b}`:`<p>Демо пройдено. Дальше – проверьте ИИ на своём тексте: кнопка «Проверить свой текст» в помощнике.</p><button class="btn sm" data-act="paste1">${ic('content_paste')}Проверить свой текст</button>`}</div></section>`}
 V.mail=()=>{
  let ms=S.mails.filter(m=>UI.folder==='in'?!m.done:m.done);if(UI.box!=='all')ms=ms.filter(m=>m.box===UI.box);
  const m=S.mails.find(x=>x.id===UI.mail);
- return `<div class="view"><div class="vhead"><h1>Почта</h1><span class="chip">${ic('sync')}2300599@brest.by</span><span class="chip">${ic('sync')}2300599@mail.ru</span><span class="sm mut">разбор каждые 5 минут</span></div>
+ return `<div class="view"><div class="vhead"><h1>Почта</h1></div>
  <div class="mailw ${m?'sel':''}">
-  <section class="card mlist" style="padding:8px 0"><div class="tb"><div class="seg">${[['in','Входящие'],['done','Обработанные']].map(([k,n])=>`<button class="${UI.folder===k?'on':''}" data-act="mf" data-k="${k}">${n}</button>`).join('')}</div><div class="seg">${[['all','Все'],['brest','brest.by'],['mail','mail.ru']].map(([k,n])=>`<button class="${UI.box===k?'on':''}" data-act="mb" data-k="${k}">${n}</button>`).join('')}</div></div>
-  ${ms.map(x=>`<div class="mi ${x.read?'rd':''} ${m&&m.id===x.id?'on':''}" data-act="mo" data-id="${x.id}"><span class="dot ${x.read?'r':''}"></span><span class="fr">${esc(x.fn)}</span><span class="tm">${x.at===0?esc(x.tm):fd(x.at)}</span><span class="sb">${esc(x.sub)}</span><span class="tg"><span class="chip proc">${ic('auto_awesome')}${esc(x.ai.type)}</span>${prChip(x.ai.pr)}${x.ai.dl!=null&&!x.done?`<span class="chip">до ${fd(x.ai.dl)}</span>`:''}${x.done?'<span class="chip ok">обработано</span>':''}</span></div>`).join('')||'<p class="empty">Писем нет</p>'}</section>
+  <section class="card mlist" style="padding:8px 0"><div class="mflt"><div class="seg">${[['in','Входящие'],['done','Обработанные']].map(([k,n])=>`<button class="${UI.folder===k?'on':''}" data-act="mf" data-k="${k}">${n}</button>`).join('')}</div><span class="sp"></span><select id="mbox" aria-label="Почтовый ящик">${[['all','Все ящики'],['brest','brest.by'],['mail','mail.ru']].map(([k,n])=>`<option value="${k}" ${UI.box===k?'selected':''}>${n}</option>`).join('')}</select></div>
+  ${ms.map(x=>`<div class="mi ${x.read?'rd':''} ${m&&m.id===x.id?'on':''}" data-act="mo" data-id="${x.id}"><span class="dot ${x.read?'r':''}"></span><span class="fr">${esc(x.fn)}</span><span class="tm">${x.at===0?esc(x.tm):fd(x.at)}</span><span class="sb">${esc(x.sub)}</span><span class="tg"><span class="chip">${esc(x.ai.type)}</span>${prChip(x.ai.pr)}${x.ai.dl!=null&&!x.done?`<span class="chip">до ${fd(x.ai.dl)}</span>`:''}${x.done?'<span class="chip ok">обработано</span>':''}</span></div>`).join('')||'<p class="empty">Писем нет</p>'}</section>
   <section class="mread">${m?mailRead(m):'<div class="card empty">Выберите письмо слева</div>'}</section>
  </div></div>`;
 };
-function mailRead(m){const a=m.ai;
- return `<div class="card"><div class="row" style="align-items:flex-start"><button class="ibtn back" data-act="mclose" aria-label="Назад">${ic('arrow_back')}</button><div><h2 style="font-size:20px">${esc(m.sub)}</h2><p class="sm mut" style="margin-top:6px">${esc(m.fn)}${m.p?' &lt;'+esc(P(m.p).e)+'&gt;':''} · ${m.box==='brest'?'2300599@brest.by':'2300599@mail.ru'} · ${m.at===0?'сегодня, '+esc(m.tm):fd(m.at)+', '+esc(m.tm)}</p></div></div></div>
- <div class="aicard"><div class="hd">${ic('auto_awesome','fill')}Разобрано ИИ<span class="sp"></span>${prChip(a.pr)}</div>
-  <div class="facts"><div><small>Тип</small><b>${esc(a.type)}</b></div><div><small>Срок ответа</small><b class="${a.dl!=null&&a.dl<=7?'hi':''}">${a.dl!=null?fd(a.dl)+' · '+rel(a.dl):'не требуется'}</b></div><div><small>Исполнитель</small><b>${esc(U(a.who).s)}</b></div></div>
+function mailRead(m){const a=m.ai,r=UI.live[m.id],dog=a.mk&&a.mk.tpl==='dog',more=UI.more===m.id,canAI=liveOn();
+ const canReply=!!a.draft||canAI;
+ // главная кнопка по смыслу письма
+ let pri='',sec=[];
+ if(!m.done){
+  if(dog){pri=`<button class="btn pri" data-act="mk" data-id="${m.id}">${ic('approval')}На согласование</button>`;if(canAI)pri+=`<button class="btn ton" data-act="livemail" data-id="${m.id}" data-k="risk">${ic('gavel')}Проверить риски</button>`}
+  else if(canReply){pri=`<button class="btn pri" data-act="reply" data-id="${m.id}">${ic('reply')}Ответить</button>`;if(a.mk)sec.push(`<button class="btn" data-act="mk" data-id="${m.id}">${ic('note_add')}Создать документ</button>`)}
+  else if(a.mk)pri=`<button class="btn pri" data-act="mk" data-id="${m.id}">${ic('note_add')}Создать документ</button>`;
+  const handoff=a.who!==me()?`<button class="btn" data-act="assign" data-id="${m.id}">${ic('forward')}Передать: ${esc(U(a.who).s)}</button>`:`<button class="btn" data-act="ctrl" data-id="${m.id}">${ic('event_available')}На контроль</button>`;
+  if(!pri)pri=handoff.replace('class="btn"','class="btn pri"');else sec.push(handoff);
+  if(dog&&canReply)sec.push(`<button class="btn" data-act="reply" data-id="${m.id}">${ic('reply')}Ответить письмом</button>`);
+  if(canAI)sec.push(`<button class="btn" data-act="livemail" data-id="${m.id}" data-k="sum">${ic('auto_awesome')}Разобрать заново</button>`);
+  sec.push(`<button class="btn ghost" data-act="mdone" data-id="${m.id}">${ic('done_all')}Обработано</button>`);
+ }
+ const draftCard=UI.draft===m.id?`<div class="card" id="draftCard" style="display:grid;gap:12px"><h2>${ic('edit_note')}Ответ</h2><textarea id="draftText" style="min-height:260px">${esc(UI.dtext[m.id]??a.draft??'')}</textarea><div class="row wrap"><button class="btn pri" data-act="draftsend" data-id="${m.id}">${ic('approval')}На согласование</button>${canAI?`<button class="btn" data-act="livemail" data-id="${m.id}" data-k="draft">${ic('auto_awesome')}Переписать с ИИ</button>`:''}<button class="btn ghost" data-act="copy">${ic('content_copy')}Копировать</button><button class="btn ghost" data-act="draftx">Отмена</button></div><p class="sm mut">Уйдёт адресату только после подписи директора. Ваши правки Пульт запомнит.</p></div>`:'';
+ return `<div class="card"><div class="row" style="align-items:flex-start"><button class="ibtn back" data-act="mclose" aria-label="Назад">${ic('arrow_back')}</button><div><h2 style="font-size:20px">${esc(m.sub)}</h2><p class="sm mut" style="margin-top:6px">${esc(m.fn)} · ${m.at===0?'сегодня, '+esc(m.tm):fd(m.at)+', '+esc(m.tm)}</p></div></div></div>
+ <div class="aicard"><div class="hd">${ic('auto_awesome','fill')}ИИ<span class="sp"></span>${prChip(a.pr)}</div>
+  <div class="ailine"><span><span class="k">Тип:</span> ${esc(a.type)}</span><span><span class="k">Ответить:</span> <b class="${a.dl!=null&&a.dl<=7?'hi':''}">${a.dl!=null?'до '+fd(a.dl)+' ('+rel(a.dl)+')':'не требуется'}</b></span><span><span class="k">Исполнитель:</span> ${esc(U(a.who).s)}</span></div>
   <p>${esc(a.sum)}</p>
-  ${a.risks.length?`<ul class="risks">${a.risks.map(r=>`<li>${esc(r)}</li>`).join('')}</ul>`:''}
-  ${m.done?`<p class="sm"><span class="chip ok">Обработано</span> ${m.doc?`<a data-act="doc" data-id="${m.doc}" href="#mail">Открыть документ</a>`:''}</p>`:`<div class="row wrap">${a.draft?`<button class="btn pri" data-act="draft" data-id="${m.id}">${ic('edit_note')}Черновик ответа</button>`:''}${a.mk?`<button class="btn ${a.draft?'':'pri'}" data-act="mk" data-id="${m.id}">${ic('note_add')}${a.mk.tpl==='dog'?'Карточка договора на согласование':'Создать документ'}</button>`:''}${a.who!==me()?`<button class="btn" data-act="assign" data-id="${m.id}">${ic('forward')}Передать: ${esc(U(a.who).s)}</button>`:`<button class="btn" data-act="ctrl" data-id="${m.id}">${ic('event_available')}На контроль</button>`}<button class="btn ghost" data-act="mdone" data-id="${m.id}">${ic('done_all')}Обработано</button></div>`}
+  ${a.risks.length?`<ul class="risks">${a.risks.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}
+  ${r?`<div class="lres" style="margin-top:0">${esc(r.t)}<small class="mdl">${esc(r.m)}</small></div>`:''}
+  ${m.done?`<p class="sm"><span class="chip ok">Обработано</span> ${m.doc?`<a data-act="doc" data-id="${m.doc}" href="#mail">Открыть документ</a>`:''}</p>`:`<div class="row wrap">${pri}${sec.length?`<button class="btn ghost" data-act="more" data-id="${m.id}">${ic(more?'expand_less':'more_horiz')}${more?'Свернуть':'Ещё'}</button>`:''}</div>${more?`<div class="more">${sec.join('')}</div>`:''}`}
  </div>
- ${liveBox(m)}
- ${UI.draft===m.id?`<div class="card" style="display:grid;gap:12px"><h2>${ic('edit_note')}Черновик ответа</h2><textarea id="draftText" style="min-height:260px">${esc(UI.dtext[m.id]??a.draft??'')}</textarea><div class="row wrap"><button class="btn pri" data-act="draftsend" data-id="${m.id}">${ic('approval')}На согласование и отправку</button><button class="btn" data-act="copy">${ic('content_copy')}Копировать</button><button class="btn ghost" data-act="draftx">Отмена</button></div><p class="sm mut">Письмо уйдёт с 2300599@brest.by только после подписи директора.</p></div>`:''}
- <div class="card"><div class="mbody">${esc(m.body)}</div>${m.att.length?`<div class="row wrap" style="margin-top:16px">${m.att.map(f=>`<span class="att">${ic('attach_file')}${esc(f)}</span>`).join('')}</div>`:''}</div>`;
+ <div class="card"><div class="mbody">${esc(m.body)}</div>${m.att.length?`<div class="row wrap" style="margin-top:16px">${m.att.map(f=>`<span class="att">${ic('attach_file')}${esc(f)}</span>`).join('')}</div>`:''}</div>
+ ${draftCard}`;
 }
 
 V.approvals=()=>{
@@ -725,7 +774,7 @@ V.docs=()=>{
  const F=[['all','Все'],['На согласовании','На согласовании'],['Черновик','Черновики'],['Подписан','Подписанные'],['Отклонён','Отклонённые'],['Исполнен','Исполненные']];
  let ds=S.docs.slice();if(UI.docf!=='all')ds=ds.filter(d=>d.status===UI.docf);
  if(UI.part)ds=ds.filter(d=>d.p===UI.part);
- return `<div class="view"><div class="vhead"><h1>Документы</h1>${UI.part?`<span class="chip proc">${esc(P(UI.part).n)}<button class="ibtn" style="width:24px;height:24px" data-act="partx" aria-label="Сбросить фильтр">${ic('close')}</button></span>`:''}<span class="sp"></span><span class="sm mut">${ic('add_to_drive')} Google Диск · ${esc(S.theme.name)} – Документы</span><button class="btn pri" data-act="go" data-v="templates">${ic('add')}Создать</button></div>
+ return `<div class="view"><div class="vhead"><h1>Документы</h1>${UI.part?`<span class="chip proc">${esc(P(UI.part).n)}<button class="ibtn" style="width:24px;height:24px" data-act="partx" aria-label="Сбросить фильтр">${ic('close')}</button></span>`:''}<span class="sp"></span><span class="sm mut">${ic('add_to_drive')} Google Диск · ${esc(S.theme.name)} – Документы</span><button class="btn" data-act="go" data-v="partners">${ic('apartment')}Контрагенты</button><button class="btn pri" data-act="go" data-v="templates">${ic('add')}Создать</button></div>
  <section class="card"><div class="tabs">${F.map(([k,n])=>`<button class="${UI.docf===k?'on':''}" data-act="df" data-k="${k}">${n}</button>`).join('')}</div>
  <table class="tbl stack"><thead><tr><th>Документ</th><th>Контрагент</th><th>Сумма</th><th>Статус</th><th>Срок</th></tr></thead><tbody>
  ${ds.map(d=>`<tr class="c" data-act="doc" data-id="${d.id}"><td><div class="row" style="gap:10px;align-items:flex-start">${ic(TICON[d.type]||'description','mut')}<div><div style="font-weight:500">${esc(d.title)}</div><div class="sm mut">${esc(d.type)}${d.no?' № '+esc(d.no):''}</div></div></div></td><td>${d.p?esc(P(d.p).n):'–'}</td><td class="num">${money(d.sum)}</td><td>${stChip(d.status)}${d.status==='На согласовании'?`<div style="margin-top:6px">${mini(d)}</div>`:''}</td><td>${d.due!=null?`<span class="${d.due<=7&&!['Исполнен','Отклонён'].includes(d.status)?'hi':''}">${fdf(d.due)}</span>`:'–'}</td></tr>`).join('')}
@@ -764,41 +813,52 @@ V.partners=()=>{
  </tbody></table></section></div>`;
 };
 
-const SET=[['brand','Оформление'],['ai','ИИ-модели'],['storage','Хранилище'],['mailset','Почта'],['users','Пользователи'],['routes','Маршруты'],['plan','Подписка']];
+const SET=[['brand','Оформление'],['ai','ИИ'],['mailset','Почта и хранилище'],['users','Люди и маршруты']];
 const PRESETS=[['#00796B','Бирюза',''],['#9D1C44','Бордо',''],['#C2410C','Терракота',''],['#3C4043','Графит','']];
-const PROV=[['claude','Anthropic Claude','Рекомендуем: лучшее качество на русских юридических текстах',['Claude Opus 5.5','Claude Sonnet 5.5','Claude Haiku 5.5']],
- ['openai','OpenAI GPT','Последние модели GPT по API',['GPT – флагманская модель','GPT – быстрая модель']],
- ['gemini','Google Gemini','Последние модели Gemini по API',['Gemini Pro','Gemini Flash']],
- ['ru','YandexGPT или GigaChat','Если важна обработка в российских облаках',['YandexGPT Pro','GigaChat Max']],
- ['local','Своя модель на сервере предприятия','Открытая модель в закрытом контуре: документы не покидают предприятие',['Qwen','Llama']]];
-const AITASK=[['fast','Сортировка почты','тип письма, срочность, исполнитель'],['main','Разбор и черновики','ответы на письма, документы по шаблонам'],['top','Проверка договоров','риски, протокол разногласий']];
-V.setup=()=>{
- const c=UI.set;let h='';
- if(c==='ai'){const a=S.aicfg,pv=PROV.find(p=>p[0]===a.prov)||PROV[0],ms=pv[3];
-  h=`<h2>Модели ИИ</h2><p class="mut sm" style="margin:-6px 0 14px">Пульт подключает нейросети по API. Когда выходят новые, более сильные модели, nestudio переключает Пульт на них в рамках поддержки – без переделки программы и без действий с вашей стороны.</p>
-  ${liveSet()}
+const PROV=[['local','Своя модель на сервере предприятия','Рекомендуем для госпредприятий: открытая модель в закрытом контуре, документы не покидают предприятие',['Qwen','DeepSeek']],
+ ['ru','YandexGPT или GigaChat','Обработка в облаках России и Беларуси',['YandexGPT Pro','GigaChat Max']],
+ ['gemini','Google Gemini','Модели Gemini по API',['Gemini Pro','Gemini Flash']],
+ ['openai','OpenAI GPT','Модели GPT по API',['GPT – флагманская модель','GPT – быстрая модель']],
+ ['claude','Anthropic Claude','Модели Claude по API',['Claude Opus','Claude Sonnet','Claude Haiku']]];
+const AITASK=[['fast','Сортировка почты','тип письма, срочность, исполнитель'],['main','Ответы и черновики','ответы на письма, помощник'],['top','Проверка договоров','риски, протокол разногласий']];
+function aiTab(){const L=S.aicfg.live,a=S.aicfg,pv=PROV.find(p=>p[0]===a.prov)||PROV[0],ms=pv[3];
+ return `<h2>ИИ</h2>
+ <div class="aicard" style="margin:4px 0 16px">
+  <label class="tog" style="border:0;padding-top:0"><input type="checkbox" data-act="liveon" ${L.on?'checked':''}><span>ИИ включён<br><small class="mut">Разбор писем, ответы, проверка договоров. Если выключить – заготовленные ответы демо.</small></span></label>
+  <p class="sm">${ic('lock')} Модели не обучаются на ваших данных: запросы уходят только к поставщикам, которые их не хранят.</p>
+  <div id="lbal">${balHtml()}</div>
+ </div>
+ <div class="aicard" style="margin-bottom:6px"><div class="hd">${ic('psychology')}Память Пульта</div><p class="sm">Пульт запоминает, как вы правите ответы, и пишет следующие в вашем стиле. Правила ниже ИИ соблюдает всегда.</p>
+  <label class="f">Правила для ИИ<textarea id="memRules" placeholder="Например: ссылаться на пункты договора; подпись – директор; тон – вежливый, но твёрдый">${esc(S.mem.rules)}</textarea></label>
+  <div class="memx" style="margin:0">${S.mem.ex.length?S.mem.ex.map(e=>`<div>${ic('history_edu')} Запомнен стиль ответа: «${esc(e.s)}»</div>`).join(''):'<div class="mut">Пока пусто. Исправьте ответ ИИ и отправьте на согласование – Пульт запомнит ваш вариант.</div>'}</div>
+  ${S.mem.ex.length||S.mem.rules?'<div><button class="btn sm ghost" data-act="memx">Забыть всё</button></div>':''}
+ </div>
+ <details class="adm"><summary>Для администратора: модели, защита данных, рабочая версия</summary>
+  <h3 style="margin:14px 0 4px">Модель под задачу (демо)</h3><p class="sm mut" style="margin-bottom:6px">Простое – быстрой модели, сложное – сильной. nestudio переключает Пульт на новые модели в рамках поддержки.</p>
+  ${AITASK.map(([k,n,d])=>`<div class="tog" style="cursor:default"><span style="flex:1">${n}<br><small class="mut">${d}</small></span><select data-lm="${k}" style="max-width:300px">${LIVE.map(([id,nm,s])=>`<option value="${id}" ${L[k]===id?'selected':''}>${nm} – ${s}</option>`).join('')}</select></div>`).join('')}
+  <div class="row wrap" style="margin-top:12px"><button class="btn" data-act="livetest">${ic('network_check')}Проверить подключение</button><span class="sm mut" id="ltest"></span></div>
+  <h3 style="margin:22px 0 10px">Где будет работать ИИ в рабочей версии</h3>
   <div style="display:grid;gap:10px">${PROV.map(([k,n,d])=>`<div class="opt ${a.prov===k?'on':''}" data-act="aiprov" data-k="${k}">${ic(k==='local'?'dns':'psychology')}<div style="flex:1"><b>${esc(n)}</b><p class="sm mut">${esc(d)}</p></div>${a.prov===k?'<span class="chip proc">Выбрано</span>':''}</div>`).join('')}</div>
-  <h3 style="margin:22px 0 4px">Какая модель на какую задачу</h3><p class="sm mut" style="margin-bottom:6px">Простое – быстрой модели, сложное – самой сильной. Так быстрее и дешевле.</p>
-  ${AITASK.map(([k,n,d])=>`<div class="tog" style="cursor:default"><span style="flex:1">${n}<br><small class="mut">${d}</small></span><select id="aim_${k}" data-aim="${k}" style="max-width:230px">${ms.map(m=>`<option ${a[k]===m?'selected':''}>${esc(m)}</option>`).join('')}</select></div>`).join('')}
   <h3 style="margin:22px 0 4px">Защита данных</h3>
   ${[['anon','Обезличивать перед отправкой в ИИ: ФИО, адреса и телефоны заменяются метками'],['dsp','Не отправлять в ИИ документы с пометкой «Для служебного пользования»',1],['log','Журнал запросов к ИИ: кто, когда, по какому документу']].map(([k,n,l])=>`<label class="tog"><input type="checkbox" id="ait_${k}" data-act="aitog" data-k="${k}" ${a[k]?'checked':''} ${l?'disabled':''}><span>${n}${l?'<br><small class="mut">Всегда включено</small>':''}</span></label>`).join('')}
   <p class="sm mut" style="margin-top:12px">Ключи API хранятся на сервере nestudio и в браузер не попадают.</p>
-  <div class="row" style="margin-top:12px"></div>`}
- if(c==='brand')h=`<h2>Фирменный цвет</h2><p class="mut sm" style="margin:-6px 0 14px">Сейчас – зелёный цвет с логотипа предприятия. Если хочется другой – выберите из готовых или задайте свой: поменяются кнопки, акценты, меню и экран входа.</p>
+ </details>${setTimeout(loadBal,0)&&''}`}
+V.setup=()=>{
+ const c={storage:'mailset',routes:'users',plan:'ai'}[UI.set]||UI.set;let h='';
+ if(c==='ai')h=aiTab();
+ if(c==='brand')h=`<h2>Фирменный цвет</h2><p class="mut sm" style="margin:-6px 0 14px">Сейчас – зелёный с логотипа предприятия. Выберите другой или задайте свой: поменяются кнопки, меню и экран входа.</p>
   <div class="presets">${PRESETS.map(([x,n,s])=>`<button class="pre ${S.theme.c.toLowerCase()===x.toLowerCase()?'on':''}" data-act="brand" data-c="${x}"><i style="background:${x}"></i><span>${n}<small>${s||x}</small></span></button>`).join('')}
    <label class="pre" for="cpick"><i style="background:conic-gradient(red,yellow,lime,cyan,blue,magenta,red)"></i><span>Свой цвет<small>${esc(S.theme.c)}</small></span><input type="color" id="cpick" value="${esc(S.theme.c)}" style="width:0;height:0;opacity:0;border:0;padding:0"></label></div>
-  <div class="row wrap" style="margin-top:12px"><button class="btn sm ghost" data-act="brand" data-c="#166534" ${S.theme.c.toLowerCase()==="#166534"?"disabled":""}>${ic("restart_alt")}Вернуть исходный зелёный</button></div><div style="display:grid;gap:12px;margin-top:20px;max-width:520px"><label class="f">Название в шапке<input id="tnInp" value="${esc(S.theme.name)}"></label>
-  <div class="row wrap"><span class="btn pri">${ic('check')}Так выглядит кнопка</span><span class="chip proc">Так – метка</span><span class="sm" style="color:var(--acc-ink)">Так – ссылка</span></div></div>`;
- if(c==='storage')h=`<h2>Где хранятся документы</h2><p class="mut sm" style="margin:-6px 0 14px">Файлы лежат в аккаунте предприятия, а не у разработчика. Приложение хранит только карточки и маршруты.</p>
-  <div style="display:grid;gap:10px">${[['gdrive','add_to_drive','Google Диск','Общий диск предприятия, совместное редактирование в Google Документах. Рекомендуем.'],['mailru','cloud','Облако Mail.ru','Если почта предприятия уже на mail.ru – один аккаунт на всё.'],['yandex','cloud_circle','Яндекс Диск','Через Яндекс 360 для бизнеса.'],['server','dns','Сервер предприятия','Для закрытого контура: папка на своём сервере, без внешних облаков.']].map(([k,i,n,s])=>`<div class="opt ${S.storage===k?'on':''}" data-act="stor" data-k="${k}">${ic(i)}<div style="flex:1"><b>${n}</b><p class="sm mut">${s}</p></div>${S.storage===k?'<span class="chip ok">Подключено</span>':''}</div>`).join('')}</div>
-  <h3 style="margin:20px 0 10px">Структура папок – создаётся автоматически</h3><div class="tree">${[esc(S.theme.name)+' – Документы','01_Входящие / 2026 / 12','02_Договоры / 2027','03_Претензии_и_суды','04_Обращения','05_Приказы','06_Доверенности','07_Исходящие','_Шаблоны','_Архив'].map((x,i)=>`<div style="padding-left:${i?22:0}px">${ic(i?'folder':'folder_shared')}${x}</div>`).join('')}</div>`;
+  <div class="row wrap" style="margin-top:12px"><button class="btn sm ghost" data-act="brand" data-c="#166534" ${S.theme.c.toLowerCase()==="#166534"?"disabled":""}>${ic("restart_alt")}Вернуть исходный зелёный</button></div><div style="display:grid;gap:12px;margin-top:20px;max-width:520px"><label class="f">Название в шапке<input id="tnInp" value="${esc(S.theme.name)}"></label></div>`;
  if(c==='mailset')h=`<h2>Почтовые ящики</h2><div class="list" style="margin-bottom:16px">${[['2300599@brest.by','Основной ящик · IMAP'],['2300599@mail.ru','Дополнительный · Mail.ru']].map(([a,b])=>`<div class="li" style="cursor:default"><span class="ico">${ic('mail')}</span><div style="flex:1"><div class="t">${a}</div><div class="m">${b} · проверка каждые 5 минут</div></div><span class="chip ok">Подключён</span></div>`).join('')}</div>
-  <h2>Что делает ИИ</h2>${[['auto','Разбирать входящие: тип, срок ответа, исполнитель'],['draft','Готовить черновики ответов и документов'],['approve','Ничего не отправлять без согласования и подписи',1],['remind','Напоминать о сроках за 3 дня'],['digest','Сводка на почту каждое утро в 8:30']].map(([k,n,l])=>`<label class="tog"><input type="checkbox" id="tg_${k}" data-act="tog" data-k="${k}" ${S.toggles[k]?'checked':''} ${l?'disabled':''}><span>${n}${l?'<br><small class="mut">Всегда включено – требование безопасности</small>':''}</span></label>`).join('')}`;
- if(c==='users')h=`<h2>Пользователи и роли</h2><table class="tbl stack" style="margin-top:4px"><thead><tr><th>Сотрудник</th><th>Роль</th><th>Права</th><th>Вход</th></tr></thead><tbody>${Object.entries(USERS).map(([id,u])=>`<tr><td><div class="row" style="gap:10px"><span class="av ${id===me()?'':'g'}">${u.i}</span>${esc(u.s)}</div></td><td>${esc(u.r)}</td><td>${esc(u.rights)}</td><td>${id==='kan'?'общий ящик':'Google или Mail.ru'}</td></tr>`).join('')}</tbody></table><div class="row" style="margin-top:14px"><button class="btn" data-act="toastx" data-t="Приглашение придёт сотруднику на рабочую почту (в рабочей версии)">${ic('person_add')}Пригласить сотрудника</button></div>`;
- if(c==='routes')h=`<h2>Маршруты согласования</h2><p class="mut sm" style="margin:-6px 0 14px">Кто и в каком порядке смотрит документ. На шаг – 2 рабочих дня, потом напоминание и сообщение директору.</p><div class="list">${Object.values(ROUTES).map(r=>`<div style="padding:14px 0"><b>${esc(r.n)}</b><div class="stepsrow" style="margin-top:8px">${r.steps.map(([u,a],i)=>`${i?ic('arrow_forward','mut'):''}<span class="chip">${esc(U(u).r)} · ${esc(a.toLowerCase())}</span>`).join('')}</div></div>`).join('')}</div><button class="btn" data-act="toastx" data-t="Редактор маршрутов: шаги перетаскиванием, условия по сумме и типу документа – на этапе пилота">${ic('add')}Новый маршрут</button>`;
- if(c==='plan')h=`<h2>Подписка</h2><p class="mut sm" style="margin:-6px 0 14px">Цены – предложение nestudio, уточняются в договоре.</p><div class="plans">${[['Старт','49','до 5 пользователей',['Почта: 1 ящик, ИИ-разбор','Реестр и согласование','10 шаблонов','Google Диск или Облако Mail.ru']],['Предприятие','129','до 25 пользователей',['Всё из «Старт»','2 и более почтовых ящика','Шаблоны и маршруты под предприятие','Контроль сроков, отчёты','Поддержка в рабочее время'],1],['Группа','по запросу','несколько предприятий',['Всё из «Предприятие»','Общий реестр для вышестоящей организации','Сервер заказчика','ЭЦП и СМДО']]].map(([n,p,s,l,on])=>`<div class="plan ${on?'on':''}"><b>${n}</b><div class="pr">${p}${/\d/.test(p)?'<small class="sm mut"> BYN / мес</small>':''}</div><span class="sm mut">${s}</span><ul>${l.map(x=>`<li>${x}</li>`).join('')}</ul>${on?'<span class="chip proc">Текущий тариф (демо)</span>':''}</div>`).join('')}</div>`;
+  ${[['auto','ИИ разбирает входящие: тип, срок ответа, исполнитель'],['draft','ИИ готовит черновики ответов'],['approve','Ничего не уходит без согласования и подписи',1],['remind','Напоминать о сроках за 3 дня'],['digest','Сводка на почту каждое утро в 8:30']].map(([k,n,l])=>`<label class="tog"><input type="checkbox" id="tg_${k}" data-act="tog" data-k="${k}" ${S.toggles[k]?'checked':''} ${l?'disabled':''}><span>${n}${l?'<br><small class="mut">Всегда включено</small>':''}</span></label>`).join('')}
+  <h2 style="margin-top:26px">Где хранятся документы</h2><p class="mut sm" style="margin:-6px 0 14px">Файлы лежат в аккаунте предприятия, а не у разработчика.</p>
+  <div style="display:grid;gap:10px">${[['gdrive','add_to_drive','Google Диск','Общий диск предприятия, совместное редактирование.'],['mailru','cloud','Облако Mail.ru','Если почта уже на mail.ru – один аккаунт на всё.'],['yandex','cloud_circle','Яндекс Диск','Через Яндекс 360 для бизнеса.'],['server','dns','Сервер предприятия','Закрытый контур, без внешних облаков.']].map(([k,i,n,s])=>`<div class="opt ${S.storage===k?'on':''}" data-act="stor" data-k="${k}">${ic(i)}<div style="flex:1"><b>${n}</b><p class="sm mut">${s}</p></div>${S.storage===k?'<span class="chip ok">Подключено</span>':''}</div>`).join('')}</div>`;
+ if(c==='users')h=`<h2>Сотрудники</h2><table class="tbl stack" style="margin-top:4px"><thead><tr><th>Сотрудник</th><th>Роль</th><th>Права</th></tr></thead><tbody>${Object.entries(USERS).map(([id,u])=>`<tr><td><div class="row" style="gap:10px"><span class="av ${id===me()?'':'g'}">${u.i}</span>${esc(u.s)}</div></td><td>${esc(u.r)}</td><td>${esc(u.rights)}</td></tr>`).join('')}</tbody></table><div class="row" style="margin-top:14px"><button class="btn" data-act="toastx" data-t="Приглашение придёт сотруднику на рабочую почту (в рабочей версии)">${ic('person_add')}Пригласить сотрудника</button></div>
+  <h2 style="margin-top:26px">Маршруты согласования</h2><p class="mut sm" style="margin:-6px 0 14px">Кто и в каком порядке смотрит документ. На шаг – 2 рабочих дня, потом напоминание.</p><div class="list">${Object.values(ROUTES).map(r=>`<div style="padding:14px 0"><b>${esc(r.n)}</b><div class="stepsrow" style="margin-top:8px">${r.steps.map(([u,a],i)=>`${i?ic('arrow_forward','mut'):''}<span class="chip">${esc(U(u).r)} · ${esc(a.toLowerCase())}</span>`).join('')}</div></div>`).join('')}</div>`;
  return `<div class="view"><div class="vhead"><h1>Настройки</h1></div><div class="tabs">${SET.map(([k,n])=>`<button class="${k===c?'on':''}" data-act="set" data-k="${k}">${n}</button>`).join('')}</div><section class="card">${h}</section></div>`;
 };
+const PLANS=()=>`<section class="card"><h2>${ic('payments')}Подписка</h2><p class="mut sm" style="margin:-6px 0 14px">Цены – предложение nestudio, уточняются в договоре.</p><div class="plans">${[['Старт','49','до 5 пользователей',['Почта: 1 ящик, ИИ-разбор','Реестр и согласование','10 шаблонов','Google Диск или Облако Mail.ru']],['Предприятие','129','до 25 пользователей',['Всё из «Старт»','2 и более почтовых ящика','Шаблоны и маршруты под предприятие','Контроль сроков, отчёты','Поддержка в рабочее время'],1],['Группа','по запросу','несколько предприятий',['Всё из «Предприятие»','Общий реестр для вышестоящей организации','Сервер заказчика','ЭЦП и СМДО']]].map(([n,p,s,l,on])=>`<div class="plan ${on?'on':''}"><b>${n}</b><div class="pr">${p}${/\d/.test(p)?'<small class="sm mut"> BYN / мес</small>':''}</div><span class="sm mut">${s}</span><ul>${l.map(x=>`<li>${x}</li>`).join('')}</ul></div>`).join('')}</div></section>`;
 
 V.about=()=>`<div class="view"><div class="vhead"><h1>О решении</h1></div>
  <section class="card"><h2>Как проходит документ</h2><div class="flow">${[['mail','Письмо пришло','brest.by и mail.ru в одном окне'],['auto_awesome','ИИ разобрал','тип, срок, исполнитель, риски'],['edit_note','Черновик','ответ или документ по шаблону'],['route','Согласование','юрист, бухгалтер, инженер'],['draw','Подпись','директор, ЭЦП ГосСУОК'],['add_to_drive','Отправка и архив','письмо ушло, файл на Диске']].map(([i,b,s])=>`<div>${ic(i)}<b>${b}</b><small>${s}</small></div>`).join('')}</div></section>
@@ -809,6 +869,7 @@ V.about=()=>`<div class="view"><div class="vhead"><h1>О решении</h1></di
  <section class="card"><h2>${ic('timeline')}Этапы</h2>
   ${[['Сейчас','Демо-версия',['Все экраны и сценарии на условных данных','Обсуждение с юрисконсультом и директором']],['4–6 недель','Пилот на предприятии',['Подключение 2300599@brest.by и mail.ru, Google Диска','8 шаблонов предприятия, маршруты под штатное расписание','ИИ-разбор писем и черновики ответов, журнал обращений']],['Следующий этап','Рабочая система',['Подпись ЭЦП (ГосСУОК), отчёты, мобильная версия','Интеграция с СМДО для писем госорганам','Обучение сотрудников, поддержка']],['Дальше','Продукт nestudio',['Тиражирование для агросервисных и других госпредприятий','Свой цвет и шаблоны у каждого предприятия']]].map(([w,n,l])=>`<div class="stage"><div class="w">${w}</div><div><b>${n}</b><ul>${l.map(x=>`<li>${x}</li>`).join('')}</ul></div></div>`).join('')}
  </section>
+ ${PLANS()}
  <p class="sm mut">Демо-версия. Письма, документы, суммы и контрагенты условные. Разработка – nestudio, nestudio.by.</p></div>`;
 
 V.found=()=>{
@@ -829,7 +890,7 @@ function docSheet(d){
  return `<div class="row" style="margin-bottom:14px;flex-wrap:wrap"><span class="chip">${ic(TICON[d.type]||'description')}${esc(d.type)}${d.no?' № '+esc(d.no):''}</span>${stChip(d.status)}<span class="sp"></span><button class="ibtn" data-act="mx" aria-label="Закрыть">${ic('close')}</button></div>
  <h2 style="font-size:clamp(20px,2.4vw,26px);margin-bottom:18px">${esc(d.title)}</h2>
  <div class="dgrid"><div style="display:grid;gap:16px">
-  <section class="card"><dl class="props" style="margin:0"><dt>Контрагент</dt><dd>${d.p?esc(P(d.p).n):'–'}</dd><dt>Сумма</dt><dd>${money(d.sum)}</dd><dt>Создан</dt><dd>${fdf(d.cr)} · ${esc(U(d.owner).s)}</dd><dt>Срок</dt><dd>${d.due!=null?fdf(d.due)+' · '+rel(d.due):'–'}</dd><dt>Маршрут</dt><dd>${esc(ROUTES[d.rk].n)}</dd><dt>Хранение</dt><dd>${esc(path)}</dd></dl></section>
+  <section class="card"><dl class="props" style="margin:0"><dt>Контрагент</dt><dd>${d.p?`<a href="#docs" data-act="part" data-id="${d.p}">${esc(P(d.p).n)}</a>${P(d.p).debt?` <span class="chip bad">долг ${money(P(d.p).debt)}</span>`:''}`:'–'}</dd><dt>Сумма</dt><dd>${money(d.sum)}</dd><dt>Создан</dt><dd>${fdf(d.cr)} · ${esc(U(d.owner).s)}</dd><dt>Срок</dt><dd>${d.due!=null?fdf(d.due)+' · '+rel(d.due):'–'}</dd><dt>Маршрут</dt><dd>${esc(ROUTES[d.rk].n)}</dd><dt>Хранение</dt><dd>${esc(path)}</dd></dl></section>
   ${d.files.length?`<section class="card"><h2>Файлы</h2><div style="display:grid;gap:8px">${d.files.map(f=>`<div class="file">${ic(/\.pdf$/.test(f)?'picture_as_pdf':/\.xlsx$/.test(f)?'table':'description')}<span style="flex:1;overflow-wrap:anywhere">${esc(f)}</span><button class="btn sm ghost" data-act="toastx" data-t="В рабочей версии файл откроется в Google Документах">Открыть</button></div>`).join('')}</div></section>`:''}
   ${d.body?`<div class="paper">${d.body}</div>`:''}
   ${d.ai&&d.ai.length?`<div class="aicard"><div class="hd">${ic('auto_awesome','fill')}Проверка ИИ</div><ul class="risks">${d.ai.map(r=>`<li>${esc(r)}</li>`).join('')}</ul></div>`:''}
@@ -867,6 +928,7 @@ function decide(id,k){
  if(k==='rej'){s.s='rej';s.at=0;s.n=note||'Нужна доработка';d.status='Отклонён';d.hist.push({at:0,t:`Возвращено на доработку: ${U(me()).s}`});toast('Документ возвращён автору: '+U(d.owner).s)}
  else{s.s='done';s.at=0;s.n=note||(k==='note'?'С замечаниями':'');const nx=d.route[d.route.indexOf(s)+1];
   d.hist.push({at:0,t:`${s.a}: ${U(me()).s} – ${s.a==='Подпись'?'подписано ЭЦП':k==='note'?'согласовано с замечаниями':'согласовано'}`});
+  if(s.a==='Подпись')S.flags.signed=true;
   if(nx){nx.s='cur';nx.at=0;toast(`Согласовано. Документ ушёл: ${U(nx.u).s}`)}
   else{d.status='Подписан';toast(/^Ответ|Исходящее/.test(d.type)?'Подписано. Письмо отправлено, копия – на Диске':'Подписано ЭЦП. Документ – на Google Диске')}}
  save();render();refreshDoc();
@@ -884,8 +946,10 @@ function aiAnswer(q){
  return 'В рабочей версии отвечаю по всем документам и письмам предприятия на Диске. В демо понимаю вопросы о срочном, рисках договора поставки, претензии, суде с «Заречьем», истекающих договорах и согласованиях.';
 }
 function aiRender(){$('#msgs').innerHTML=(UI.budget?`<div class="bwarn">${esc(BUDGET_MSG)}</div>`:UI.bal&&UI.bal.pct!=null&&UI.bal.pct<=10?'<div class="bwarn">Бюджет демо-ИИ почти закончился – nestudio уже знает и пополнит его.</div>':'')+UI.ai.map(m=>`<div class="msg ${m.u?'u':'b'}">${esc(m.t)}${m.m?`<small class="mdl">${esc(m.m)}</small>`:''}</div>`).join('');$('#msgs').scrollTop=1e6;
- $('#sugg').innerHTML=['Что горит сегодня?','Проверь договор поставки','Ответ на претензию','Что истекает скоро?','Кто задерживает согласование?'].map(s=>`<button data-act="ask" data-q="${s}">${s}</button>`).join('')}
-function ask(q){UI.ai.push({u:1,t:q});const slot={t:'…'};UI.ai.push(slot);aiRender();
+ const sg=$('#sugg'),pv=$('#pasteT')?.value;sg.className=UI.paste?'paste':'sugg';
+ sg.innerHTML=UI.paste?`<b style="font-size:14px">Ваш текст – письмо, пункт договора, обращение</b><textarea id="pasteT" style="min-height:140px" placeholder="Вставьте текст без персональных данных"></textarea><div class="row wrap">${[['sum','Разобрать',1],['risk','Найти риски'],['draft','Подготовить ответ']].map(([k,n,p])=>`<button class="btn sm ${p?'pri':''}" data-act="pastego" data-k="${k}">${n}</button>`).join('')}<button class="btn sm ghost" data-act="pastex">Отмена</button></div>`
+ :['Что горит сегодня?','Кто задерживает согласование?','Что истекает скоро?'].map(s=>`<button data-act="ask" data-q="${s}">${s}</button>`).join('')+(liveOn()?`<button data-act="paste1">${ic('content_paste')} Проверить свой текст</button>`:'');if(pv&&$('#pasteT'))$('#pasteT').value=pv}
+function ask(q){S.flags.asked=true;save();if($('.tour'))render();UI.ai.push({u:1,t:q});const slot={t:'…'};UI.ai.push(slot);aiRender();
  if(!liveOn()){setTimeout(()=>{slot.t=aiAnswer(q);aiRender()},450);return}
  slot.t='Думаю…';aiRender();
  const hist=UI.ai.slice(1,-2).slice(-6).filter(x=>x.t&&x.t!=='…'&&x.t!=='Думаю…').map(x=>({role:x.u?'user':'assistant',content:x.t}));
@@ -909,10 +973,10 @@ const A={
  login:t=>{S.me=t.dataset.u;UI.appr='me';UI.mail=null;UI.draft=null;save();if(!V[location.hash.slice(1)])location.hash='today';render();toast('Вход выполнен: '+U(S.me).s)},
  sso:t=>toast(`Вход через ${t.dataset.p} – в рабочей версии. В демо выберите сотрудника ниже.`),
  brand:t=>{S.theme.c=t.dataset.c;save();applyTheme();if(me()&&location.hash==='#setup')render()},
- go:t=>{if(t.dataset.mail){UI.mail=t.dataset.mail;const m=S.mails.find(x=>x.id===UI.mail);if(m){m.read=true;UI.folder=m.done?'done':'in'}UI.draft=null;save()}if(t.dataset.set)UI.set=t.dataset.set;closeDoc();go(t.dataset.v)},
+ go:t=>{$('#pop').hidden=true;if(t.dataset.mail){UI.mail=t.dataset.mail;const m=S.mails.find(x=>x.id===UI.mail);if(m){m.read=true;UI.folder=m.done?'done':'in'}UI.draft=null;save()}if(t.dataset.set)UI.set=t.dataset.set;closeDoc();go(t.dataset.v)},
  navt:()=>document.body.classList.toggle('nav-open'),
  closenav:()=>document.body.classList.remove('nav-open'),
- me:()=>{const p=$('#pop');if(!p.hidden){p.hidden=true;return}const u=U(me());p.innerHTML=`<div class="row" style="padding:8px"><span class="av">${u.i}</span><div><b>${esc(u.s)}</b><div class="sm mut">${esc(u.r)}</div></div></div><div class="sm mut" style="padding:8px 8px 4px">Посмотреть глазами сотрудника (демо)</div>${Object.entries(USERS).map(([id,x])=>{const n=waitingOn(id).length;return `<button class="${id===me()?'on':''}" data-act="sw" data-u="${id}"><span class="av g">${x.i}</span><span>${esc(x.s)}<br><small class="mut">${esc(x.r)}${n?' · ждут: '+n:''}</small></span></button>`}).join('')}<button data-act="reset">${ic('restart_alt')}Сбросить демо-данные</button><button data-act="out">${ic('logout')}Выйти</button>`;p.hidden=false},
+ me:()=>{const p=$('#pop');if(!p.hidden){p.hidden=true;return}const u=U(me());p.innerHTML=`<div class="row" style="padding:8px"><span class="av">${u.i}</span><div><b>${esc(u.s)}</b><div class="sm mut">${esc(u.r)}</div></div></div><div class="sm mut" style="padding:8px 8px 4px">Посмотреть глазами сотрудника (демо)</div>${Object.entries(USERS).map(([id,x])=>{const n=waitingOn(id).length;return `<button class="${id===me()?'on':''}" data-act="sw" data-u="${id}"><span class="av g">${x.i}</span><span>${esc(x.s)}<br><small class="mut">${esc(x.r)}${n?' · ждут: '+n:''}</small></span></button>`}).join('')}<div style="border-top:1px solid var(--line);margin:6px 0"></div><button data-act="go" data-v="setup">${ic('tune')}Настройки</button><button data-act="go" data-v="about">${ic('info')}О решении и тарифах</button><button data-act="reset">${ic('restart_alt')}Сбросить демо-данные</button><button data-act="out">${ic('logout')}Выйти</button>`;p.hidden=false},
  sw:t=>{S.me=t.dataset.u;UI.appr='me';UI.mail=null;UI.draft=null;save();$('#pop').hidden=true;render();toast('Вы смотрите как: '+U(S.me).s+', '+U(S.me).r.toLowerCase())},
  out:()=>{S.me=null;save();$('#pop').hidden=true;render()},
  reset:()=>{const c=S.theme,m=S.me;S=fresh();S.theme=c;S.me=m;save();$('#pop').hidden=true;UI.mail=null;UI.draft=null;render();toast('Демо-данные восстановлены')},
@@ -921,6 +985,14 @@ const A={
  mf:t=>{UI.folder=t.dataset.k;UI.mail=null;render()},
  mb:t=>{UI.box=t.dataset.k;render()},
  draft:t=>{UI.draft=t.dataset.id;render();setTimeout(()=>$('#draftText')?.focus(),50)},
+ reply:t=>{const m=S.mails.find(x=>x.id===t.dataset.id);if(m.ai.draft||UI.dtext[m.id]!=null){UI.draft=m.id;render();setTimeout(()=>{$('#draftCard')?.scrollIntoView({behavior:'smooth',block:'start'});$('#draftText')?.focus({preventScroll:true})},60)}else{t.dataset.k='draft';A.livemail(t)}},
+ more:t=>{UI.more=UI.more===t.dataset.id?null:t.dataset.id;render()},
+ ask1:()=>{if(!$('#ai').classList.contains('open'))A.ai();ask('Что горит сегодня?')},
+ paste1:()=>{if(!$('#ai').classList.contains('open'))A.ai();UI.paste=true;aiRender();setTimeout(()=>$('#pasteT')?.focus(),250)},
+ pastex:()=>{UI.paste=false;aiRender()},
+ pastego:t=>{const v=($('#pasteT')?.value||'').trim();if(!v){toast('Вставьте текст');return}UI.ptext='';UI.paste=false;const k=t.dataset.k,p=LP[k];const label={sum:'Разобрать',risk:'Найти риски',draft:'Подготовить ответ'}[k];
+  UI.ai.push({u:1,t:`${label}: вставленный текст, ${v.length} знаков`});const slot={t:p[0]==='top'?'Проверяю, до 30 секунд…':'Думаю…'};UI.ai.push(slot);S.flags.asked=true;save();if($('.tour'))render();aiRender();
+  llm(p[0],[{role:'user',content:p[1]+'\n\nТекст:\n'+v}],p[2]).then(r=>{slot.t=r.t;slot.m=r.m}).catch(e=>{slot.t='Не получилось: '+e.message}).finally(aiRender)},
  draftx:()=>{UI.draft=null;render()},
  copy:async()=>{try{await navigator.clipboard.writeText($('#draftText').value);toast('Текст скопирован')}catch(e){toast('Не удалось скопировать – выделите текст вручную')}},
  draftsend:t=>{const m=S.mails.find(x=>x.id===t.dataset.id);const txt=$('#draftText').value;if(liveOn()&&txt.trim()&&txt.trim()!==String(UI.dtext[m.id]??m.ai.draft??'').trim()){S.mem.ex.unshift({s:m.sub,t:txt.slice(0,2500),at:Date.now()});S.mem.ex=S.mem.ex.slice(0,3);setTimeout(()=>toast('Пульт запомнил вашу правку – следующие ответы будут в вашем стиле'),2200)}const mk=m.ai.mk||{tpl:'prikaz',type:'Исходящее письмо',title:'Ответ: '+m.sub,p:m.p,sum:0};
@@ -939,7 +1011,7 @@ const A={
  restart:t=>{const d=S.docs.find(x=>x.id===t.dataset.id);d.route.forEach(r=>{if(r.s==='rej'){r.s='cur';r.at=0;r.n=''}});d.status='На согласовании';d.hist.push({at:0,t:'Исправлен и отправлен повторно'});save();render();refreshDoc();toast('Отправлено повторно: '+U(curStep(d).u).s)},
  at:t=>{UI.appr=t.dataset.k;render()},
  df:t=>{UI.docf=t.dataset.k;render()},
- part:t=>{UI.part=t.dataset.id;UI.docf='all';go('docs')},
+ part:t=>{UI.part=t.dataset.id;UI.docf='all';closeDoc();go('docs')},
  partx:(t,e)=>{e.stopPropagation();UI.part=null;render()},
  tpl:t=>{UI.tpl=t.dataset.id;render()},
  tplai:()=>{const t=TPL.find(x=>x.id===UI.tpl);const v=UI.tv[t.id];let msg='ИИ заполнил поля по данным реестра и почты';
@@ -961,12 +1033,13 @@ const A={
  memx:()=>{S.mem={rules:'',ex:[]};save();render();toast('Память Пульта очищена')},
  liveon:t=>{S.aicfg.live.on=t.checked;save();render();toast(t.checked?'Живой ИИ включён':'Включены заготовленные ответы демо')},
  livetest:async()=>{const el=$('#ltest');el.textContent='Проверяю…';try{const r=await llm('fast',[{role:'user',content:'Ответь одним коротким предложением: ты на связи?'}],300);el.textContent='Работает: '+r.m;const b=$('#lbal');if(b)b.innerHTML=balHtml()}catch(e){el.textContent='Нет подключения: '+e.message}},
- livemail:async t=>{if(UI.busy)return;const m=S.mails.find(x=>x.id===t.dataset.id),k=t.dataset.k,p=LP[k];UI.busy=1;const old=t.innerHTML;t.disabled=true;t.textContent=p[0]==='top'?'Сильная модель думает, до минуты…':'ИИ работает…';
+ livemail:async t=>{if(UI.busy)return;const m=S.mails.find(x=>x.id===t.dataset.id),k=t.dataset.k,p=LP[k];UI.busy=1;const old=t.innerHTML;t.disabled=true;t.textContent=p[0]==='top'?'Проверяю, до 30 секунд…':'ИИ работает…';
   const letter=`Письмо от: ${m.fn}\nТема: ${m.sub}\nДата: ${m.at===0?'сегодня':fdf(m.at)}\nВложения: ${m.att.join(', ')||'нет'}\n\n${m.body}`;
   try{const r=await llm(p[0],[{role:'user',content:p[1]+'\n\n'+letter}],p[2]);
-   if(k==='draft'){UI.dtext[m.id]=r.t;UI.draft=m.id;UI.live[m.id]={t:'Черновик ответа готов – он ниже, его можно править.',m:r.m}}else UI.live[m.id]=r;UI.busy=null;render()}
+   if(k==='draft'){UI.dtext[m.id]=r.t;UI.draft=m.id;toast('Ответ подготовлен: '+r.m)}else UI.live[m.id]=r;UI.busy=null;render();
+   if(k==='draft')setTimeout(()=>$('#draftCard')?.scrollIntoView({behavior:'smooth',block:'start'}),60)}
   catch(e){UI.busy=null;t.disabled=false;t.innerHTML=old;toast('ИИ: '+e.message)}},
- sandgo:async t=>{const v=$('#sandT').value.trim();UI.sand=v;if(!v){toast('Вставьте текст');return}if(UI.busy)return;UI.busy=1;const p=LP[t.dataset.k];$('#sandR').innerHTML='<p class="sm mut" style="margin-top:10px">'+(p[0]==='top'?'Сильная модель думает, до минуты…':'ИИ работает…')+'</p>';
+ sandgo:async t=>{const v=$('#sandT').value.trim();UI.sand=v;if(!v){toast('Вставьте текст');return}if(UI.busy)return;UI.busy=1;const p=LP[t.dataset.k];$('#sandR').innerHTML='<p class="sm mut" style="margin-top:10px">'+(p[0]==='top'?'Проверяю, до 30 секунд…':'ИИ работает…')+'</p>';
   try{UI.sres=await llm(p[0],[{role:'user',content:p[1]+'\n\nТекст:\n'+v}],p[2])}catch(e){UI.sres={t:'Не получилось: '+e.message,m:''}}finally{UI.busy=null}
   const el=$('#sandR');if(el)el.innerHTML=`<div class="lres">${esc(UI.sres.t)}${UI.sres.m?`<small class="mdl">${esc(UI.sres.m)}</small>`:''}</div>`}
 };
@@ -986,7 +1059,7 @@ document.addEventListener('input',e=>{
  if(el.id==='memRules'){S.mem.rules=el.value;save()}
  if(el.id==='tnInp'){S.theme.name=el.value||'Предприятие';applyTheme();save()}
 });
-document.addEventListener('change',e=>{if(e.target.dataset&&e.target.dataset.lm){S.aicfg.live[e.target.dataset.lm]=e.target.value;save();toast('Модель: '+lname(e.target.value))}if(e.target.id==='cpick')render();if(e.target.dataset&&e.target.dataset.aim){S.aicfg[e.target.dataset.aim]=e.target.value;save();toast('Модель для задачи сохранена')}});
+document.addEventListener('change',e=>{if(e.target.id==='mbox'){UI.box=e.target.value;UI.mail=null;render();return}if(e.target.dataset&&e.target.dataset.lm){S.aicfg.live[e.target.dataset.lm]=e.target.value;save();toast('Модель: '+lname(e.target.value))}if(e.target.id==='cpick')render();if(e.target.dataset&&e.target.dataset.aim){S.aicfg[e.target.dataset.aim]=e.target.value;save();toast('Модель для задачи сохранена')}});
 document.addEventListener('submit',e=>{e.preventDefault();const f=e.target;
  if(f.id==='sForm'){UI.q=$('#q').value;if(UI.q.trim())go('found')}
  if(f.id==='aiForm'){const q=$('#aiQ').value.trim();if(q){$('#aiQ').value='';ask(q)}}
